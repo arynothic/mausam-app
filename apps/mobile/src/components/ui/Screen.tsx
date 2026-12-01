@@ -16,6 +16,7 @@ type Props = PropsWithChildren<{
   contentContainerStyle?: ViewStyle;
   scrollProps?: ScrollViewProps;
   header?: ReactNode;
+  accessibilityLabel?: string;
 }>;
 
 export function Screen({
@@ -26,6 +27,7 @@ export function Screen({
   contentContainerStyle,
   scrollProps,
   header,
+  accessibilityLabel,
 }: Props) {
   const theme = useTheme();
   const padding = theme.spacing[5];
@@ -49,6 +51,7 @@ export function Screen({
   return (
     <SafeAreaView
       edges={edges}
+      accessibilityLabel={accessibilityLabel}
       style={[styles.fill, { backgroundColor: theme.colors.background }, style]}
     >
       {header}

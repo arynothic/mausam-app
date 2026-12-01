@@ -8,6 +8,7 @@ const EnvSchema = z.object({
   RATE_LIMIT_MAX: z.coerce.number().default(120),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().default(60_000),
   REDIS_URL: z.string().url().optional(),
+  DATABASE_URL: z.string().default("file:./data/mausam.db"),
   LOG_LEVEL: z
     .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
     .default("info"),

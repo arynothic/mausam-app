@@ -27,6 +27,8 @@ import {
   Pill,
   Screen,
   ScreenTitle,
+  SearchInput,
+  SectionHeader,
   SegmentedControl,
   Sheet,
   SkeletonBlock,
@@ -57,6 +59,7 @@ export default function DevGalleryScreen() {
   const [notifications, setNotifications] = useState(true);
   const [whyOpen, setWhyOpen] = useState(false);
   const [whyCard, setWhyCard] = useState<InsightCardModel | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   return (
     <Screen scroll>
@@ -81,6 +84,11 @@ export default function DevGalleryScreen() {
       </GallerySection>
 
       <GallerySection title="Controls">
+        <SearchInput
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder="Search Indian city…"
+        />
         <SegmentedControl
           options={[
             { value: "c", label: "°C" },
@@ -137,6 +145,7 @@ export default function DevGalleryScreen() {
       </GallerySection>
 
       <GallerySection title="Lists">
+        <SectionHeader title="Section header" />
         <Card padded={false} style={{ paddingHorizontal: theme.spacing[4] }}>
           <ListRow title="Saved places" subtitle="Delhi, Mumbai" onPress={() => undefined} />
           <ListRow title="Units" trailing={<ThemedText color="secondary">°C</ThemedText>} />

@@ -8,6 +8,7 @@ import {
   PlusJakartaSans_600SemiBold,
   PlusJakartaSans_700Bold,
 } from "@expo-google-fonts/plus-jakarta-sans";
+import { QueryProvider } from "@/providers/QueryProvider";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -36,7 +37,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <RootNavigator />
+          <QueryProvider>
+            <RootNavigator />
+          </QueryProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

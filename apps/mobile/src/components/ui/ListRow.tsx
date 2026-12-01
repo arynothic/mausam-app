@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
-import { ChevronRight } from "lucide-react-native";
+import { Check, ChevronRight } from "lucide-react-native";
 import { useTheme } from "@/theme/ThemeProvider";
 import { minTouchTarget } from "@/theme/typography";
 import { ThemedText } from "@/components/ui/Text";
@@ -12,30 +12,62 @@ interface Props {
   icon?: LucideIcon;
   onPress?: () => void;
   trailing?: ReactNode;
+  selected?: boolean;
+  divider?: boolean;
 }
 
-export function ListRow({ title, subtitle, icon: Icon, onPress, trailing }: Props) {
+export function ListRow({
+  title,
+  subtitle,
+  icon: Icon,
+  onPress,
+  trailing,
+  selected,
+  divider,
+}: Props) {
   const theme = useTheme();
   const content = (
     <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        minHeight: minTouchTarget,
-        paddingVertical: theme.spacing[2],
-        gap: theme.spacing[3],
-      }}
+      style={[
+        styles.row,
+        {
+          minHeight: minTouchTarget + 4,
+          paddingVertical: theme.spacing[3],
+          gap: theme.spacing[3],
+          borderBottomWidth: divider ? StyleSheet.hairlineWidth : 0,
+          borderBottomColor: theme.colors.border,
+        },
+      ]}
     >
-      {Icon ? <Icon size={22} color={theme.colors.accent} strokeWidth={1.75} /> : null}
-      <View style={{ flex: 1 }}>
-        <ThemedText variant="body">{title}</ThemedText>
+      {Icon ? (
+        <View
+          style={[
+            styles.iconWrap,
+            {
+              backgroundColor: theme.colors.accentMuted,
+              borderRadius: theme.radii.sm,
+            },
+          ]}
+        >
+          <Icon size={18} color={theme.colors.accent} strokeWidth={2} />
+        </View>
+      ) : null}
+      <View style={styles.textWrap}>
+        <ThemedText variant="body" color={selected ? "accent" : "primary"}>
+          {title}
+        </ThemedText>
         {subtitle ? (
-          <ThemedText variant="bodySmall" color="secondary">
+          <ThemedText variant="bodySmall" color="secondary" style={{ marginTop: 2 }}>
             {subtitle}
           </ThemedText>
         ) : null}
       </View>
-      {trailing ?? (onPress ? <ChevronRight size={20} color={theme.colors.textTertiary} /> : null)}
+      {trailing ??
+        (selected ? (
+          <Check size={20} color={theme.colors.accent} strokeWidth={2.25} />
+        ) : onPress ? (
+          <ChevronRight size={18} color={theme.colors.textTertiary} />
+        ) : null)}
     </View>
   );
 
@@ -44,7 +76,9 @@ export function ListRow({ title, subtitle, icon: Icon, onPress, trailing }: Prop
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
+        accessibilityState={selected !== undefined ? { selected } : undefined}
         accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
+        style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}
       >
         {content}
       </Pressable>
@@ -52,3 +86,19 @@ export function ListRow({ title, subtitle, icon: Icon, onPress, trailing }: Prop
   }
   return content;
 }
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  iconWrap: {
+    width: 34,
+    height: 34,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  textWrap: {
+    flex: 1,
+  },
+});

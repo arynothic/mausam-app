@@ -1,5 +1,7 @@
+import * as Haptics from "expo-haptics";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
+import { elevation } from "@/theme/elevation";
 import { minTouchTarget } from "@/theme/typography";
 import { ThemedText } from "@/components/ui/Text";
 
@@ -26,7 +28,9 @@ export function SegmentedControl<T extends string>({
         {
           backgroundColor: theme.colors.surfaceMuted,
           borderRadius: theme.radii.lg,
-          padding: 4,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: theme.colors.border,
+          padding: 3,
         },
       ]}
     >
@@ -37,12 +41,18 @@ export function SegmentedControl<T extends string>({
             key={opt.value}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            onPress={() => { onChange(opt.value); }}
+            onPress={() => {
+              if (!selected) {
+                void Haptics.selectionAsync();
+                onChange(opt.value);
+              }
+            }}
             style={[
               styles.segment,
+              selected ? elevation.sm : undefined,
               {
-                minHeight: minTouchTarget - 8,
-                borderRadius: theme.radii.md,
+                minHeight: minTouchTarget - 6,
+                borderRadius: theme.radii.md - 2,
                 backgroundColor: selected ? theme.colors.surface : "transparent",
               },
             ]}

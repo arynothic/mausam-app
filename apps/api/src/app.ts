@@ -7,6 +7,9 @@ import { loadEnv, type Env } from "./config/env.js";
 import { createCacheStore } from "./lib/cache.js";
 import { LocationSearchService } from "./geocoding/locations.js";
 import { registerHealthRoutes } from "./routes/health.js";
+import { createPrisma } from "./profile/prisma.js";
+import { PrismaProfileStore } from "./profile/store.js";
+import { registerProfileRoutes } from "./routes/profile.js";
 import { registerErrorHandler, registerV1Routes } from "./routes/v1.js";
 import { createWeatherProvider } from "./weather/factory.js";
 import { CachedWeatherService } from "./weather/service.js";
@@ -43,6 +46,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
         { name: "weather", description: "Forecasts and alerts" },
         { name: "locations", description: "Geocoding" },
         { name: "feed", description: "Personalised home feed" },
+        { name: "profile", description: "Anonymous device profiles" },
       ],
     },
   });
@@ -54,11 +58,20 @@ export async function buildApp(options: BuildAppOptions = {}) {
   const cache = createCacheStore(env.REDIS_URL);
   const provider = createWeatherProvider(env, options.providerOptions);
   const weather = new CachedWeatherService(provider, cache);
-  const locations = new LocationSearchService(options.providerOptions);
+  const locations = new LocationSearchService(options.providerOptions, cache);
+
+  const prisma = createPrisma(env.DATABASE_URL);
+  await prisma.$connect();
+  const profileStore = new PrismaProfileStore(prisma);
 
   registerErrorHandler(app);
   registerHealthRoutes(app);
   registerV1Routes(app, { weather, locations });
+  registerProfileRoutes(app, profileStore);
 
-  return { app, env, provider };
+  app.addHook("onClose", async () => {
+    await prisma.$disconnect();
+  });
+
+  return { app, env, provider, prisma };
 }

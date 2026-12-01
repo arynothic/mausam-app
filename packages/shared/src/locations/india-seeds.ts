@@ -1,3 +1,5 @@
+import type { NamedLocation } from "../schemas/weather.js";
+
 /** Curated Indian places for offline-first search ranking (extend as needed). */
 export interface IndiaSeedLocation {
   id: string;
@@ -45,4 +47,15 @@ export function searchIndiaSeeds(query: string, limit: number): IndiaSeedLocatio
     .sort((a, b) => a.rank - b.rank || a.loc.name.localeCompare(b.loc.name));
 
   return scored.slice(0, limit).map((x) => x.loc);
+}
+
+export function seedToNamedLocation(seed: IndiaSeedLocation): NamedLocation {
+  return {
+    id: seed.id,
+    name: seed.name,
+    district: seed.district,
+    state: seed.state,
+    country: "IN",
+    point: { lat: seed.lat, lon: seed.lon },
+  };
 }

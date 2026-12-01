@@ -131,8 +131,8 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
     aqUrl.searchParams.set("current", "us_aqi,pm2_5,pm10");
 
     const [forecastRes, aqRes] = await Promise.all([
-      this.fetchImpl(forecastUrl),
-      this.fetchImpl(aqUrl),
+      this.fetchImpl(forecastUrl, { signal: AbortSignal.timeout(10_000) }),
+      this.fetchImpl(aqUrl, { signal: AbortSignal.timeout(10_000) }).catch(() => undefined),
     ]);
 
     if (!forecastRes.ok) {
@@ -140,7 +140,7 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
     }
 
     const forecast = (await forecastRes.json()) as OpenMeteoForecastJson;
-    const aqJson = aqRes.ok ? ((await aqRes.json()) as OpenMeteoAirQualityJson) : undefined;
+    const aqJson = aqRes?.ok ? ((await aqRes.json()) as OpenMeteoAirQualityJson) : undefined;
 
     const current = forecast.current;
     if (!current) {

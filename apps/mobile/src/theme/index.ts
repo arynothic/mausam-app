@@ -40,6 +40,12 @@ export function createTheme(scheme: ColorScheme): Theme {
 }
 
 export { resolveColors } from "./colors";
-export { weatherGradients, defaultWeatherMood } from "./weatherGradients";
+export {
+  weatherGradients,
+  weatherGradientsDark,
+  getWeatherGradient,
+  defaultWeatherMood,
+  deriveWeatherMood,
+} from "./weatherGradients";
 export type { WeatherMood } from "./weatherGradients";
 export type { ColorScheme, ThemeColors } from "./colors";

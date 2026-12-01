@@ -6,7 +6,7 @@ Interactive OpenAPI UI: [`/docs`](http://localhost:3001/docs)
 
 ## Authentication
 
-None for MVP (anonymous device profiles arrive in a later phase).
+None. Profiles sync by opaque `deviceId` via `/v1/profile/:deviceId`.
 
 ## Error envelope
 
@@ -93,12 +93,21 @@ Every card includes `whyExplanation` for the “Why am I seeing this?” afforda
 
 Code: [`packages/shared/src/engine/`](../packages/shared/src/engine/) — see [ENGINE.md](./ENGINE.md).
 
+### `GET /v1/profile/:deviceId`
+
+Returns stored [`UserProfile`](../packages/shared/src/schemas/weather.ts) or **404** if unknown.
+
+### `PUT /v1/profile/:deviceId`
+
+Body: full `UserProfile`. URL `deviceId` must match `profile.deviceId`. Upserts to SQLite (Prisma).
+
 ## Environment
 
 See [`apps/api/.env.example`](../apps/api/.env.example).
 
 | Variable | Default | Purpose |
 | -------- | ------- | ------- |
+| `DATABASE_URL` | `file:./data/mausam.db` | SQLite profile store (Prisma) |
 | `WEATHER_PROVIDER` | `openmeteo` | `openmeteo` · `mock` · `imd` (stub) |
 | `RATE_LIMIT_MAX` | `120` | Requests per window per IP |
 | `RATE_LIMIT_WINDOW_MS` | `60000` | Rate limit window |

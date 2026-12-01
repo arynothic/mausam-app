@@ -53,12 +53,17 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm demo:feed   # same fixture weather → 4 persona homepages
+pnpm demo        # smoke: feed terminal + API curls (API must be running)
+pnpm ci:local    # build, typecheck, lint, test
 ```
+
+See **[docs/DEMO.md](./docs/DEMO.md)** for the 5-minute evaluator walkthrough.
 
 ## Documentation
 
 | Doc | Contents |
 | --- | -------- |
+| [docs/DEMO.md](./docs/DEMO.md) | Evaluator demo script |
 | [docs/PHASES.md](./docs/PHASES.md) | Phase-by-phase delivery log |
 | [docs/ENGINE.md](./docs/ENGINE.md) | Personalisation engine guide |
 | [docs/MOBILE.md](./docs/MOBILE.md) | Mobile UI components + gallery |
@@ -74,8 +79,9 @@ pnpm demo:feed   # same fixture weather → 4 persona homepages
 | **2** | Done | Weather providers, cache, `/v1/weather`, `/v1/alerts`, `/v1/locations/search` |
 | **3** | Done | Personalisation engine, `POST /v1/feed`, `pnpm demo:feed` |
 | **4** | Done | UI library + `/dev/gallery` ([MOBILE.md](./docs/MOBILE.md)) |
-| 5 | Next | Onboarding → Home → Detail → Alerts → Locations → Settings |
-| 6–7 | Planned | Offline/i18n/notifications, polish |
+| **5** | Done | Onboarding, tab screens, profile API, live feed ([MOBILE.md](./docs/MOBILE.md)) |
+| **6** | Done | Offline feed, EN/HI i18n, alert notifications ([MOBILE.md](./docs/MOBILE.md)) |
+| **7** | Done | Demo script, a11y polish, CI hardening ([DEMO.md](./docs/DEMO.md)) |
 
 ## Architecture
 

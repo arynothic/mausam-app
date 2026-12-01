@@ -31,10 +31,24 @@ Living log — update at the end of each phase (see [README](../README.md)).
 - `/dev/gallery` preview screen
 - [MOBILE.md](./MOBILE.md)
 
-## Phase 5 — App screens (next)
+## Phase 5 — App screens ✅
 
-- Onboarding → Home → Detail → Alerts → Locations → Settings
+- Onboarding (persona + city) → tab app: Home, Forecast, Alerts, Places, Settings
+- TanStack Query + Zustand (AsyncStorage persist); live `POST /v1/feed`, weather, alerts, search
+- Prisma + SQLite: `GET/PUT /v1/profile/:deviceId`
+- Set `EXPO_PUBLIC_API_URL` for physical devices (`apps/mobile/.env.example`)
 
-## Phases 6–7
+## Phase 6 — Offline, i18n, notifications ✅
 
-Offline/i18n/notifications, polish.
+- Offline cache (AsyncStorage / localStorage): weather snapshot + feed; on-device `buildHomeFeed` fallback
+- India seed search offline; stale banner + NetInfo
+- English + Hindi (`src/i18n`) — switch in Settings
+- Local notifications for severe/warning alerts (opt-in toggle)
+
+## Phase 7 — Polish & submission ✅
+
+- `pnpm demo` + [DEMO.md](./DEMO.md) evaluator script; `pnpm ci:local` for full gate
+- Home list a11y, offline alert banner, layout animation on feed update
+- CI: Prisma generate + `pnpm build` before tests
+
+Progress report (Word): [MAUSAM_Project_Progress_Report.docx](./MAUSAM_Project_Progress_Report.docx)

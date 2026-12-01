@@ -21,3 +21,6 @@ export { InsightCard } from "./InsightCard";
 export { PersonaSwitcher } from "./PersonaSwitcher";
 export { GallerySection } from "./GallerySection";
 export { getSeverityStyles } from "./severity";
+export { OfflineBanner } from "./OfflineBanner";
+export { SearchInput } from "./SearchInput";
+export { SectionHeader } from "./SectionHeader";

@@ -26,6 +26,24 @@ Requires `react-native-web` (included). Use **`w`** in the Expo CLI or `pnpm web
 
 If Expo Go spins forever on a loader, reload after Metro finishes (`r` in the terminal). The app no longer waits on custom fonts before showing UI.
 
+Persistence uses **AsyncStorage** (Expo Go–compatible). We do not use `react-native-mmkv` in the default app path because MMKV v4 requires native Nitro modules not present in Expo Go.
+
+## Offline & language (Phase 6)
+
+- Cached weather + feed; on-device `buildHomeFeed` when the API is down.
+- **Settings → Language**: English / हिंदी (`src/i18n`).
+- **Settings → Severe weather alerts**: local notifications (native only).
+
+## App screens (Phase 5)
+
+After onboarding, five tabs: **Home** (live feed), **Forecast**, **Alerts**, **Places**, **Settings**.
+
+```bash
+pnpm dev:api    # required for live data
+pnpm start      # set EXPO_PUBLIC_API_URL to your LAN IP on a phone
+cp apps/mobile/.env.example apps/mobile/.env
+```
+
 ## Preview components
 
 ```bash
@@ -55,6 +73,9 @@ Route: **`/dev/gallery`** — live previews of buttons, cards, insight cards, we
 | `Sparkline` / `HourlyStrip` / `DayRow` | Forecast visuals |
 | `InsightCard` | Personalised feed card + why affordance |
 | `PersonaSwitcher` | Horizontal persona lens |
+| `SearchInput` | Search bar with focus border + clear action |
+| `SectionHeader` | Consistent section header + trailing slot |
+| `OfflineBanner` | Stale/offline indicator banner |
 
 Import from `@/components/ui` (barrel).
 
@@ -64,4 +85,4 @@ Import from `@/components/ui` (barrel).
 - Severity never relies on colour alone (`getSeverityStyles` + icons)
 - Insight cards expose combined accessibility labels
 
-Component previews live in **`/dev/gallery`**. Automated RN component tests (Testing Library) are planned with the main screens in Phase 5.
+Component previews live in **`/dev/gallery`**. Unit tests (`weatherFormat`, `i18n`, `weatherGradients`, `offlineCache`, `profileStore`) run via `vitest` (`pnpm --filter @mausam/mobile test`).

@@ -1,5 +1,6 @@
 import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import type { FastifyInstance } from "fastify";
+import { profileFor } from "@mausam/shared";
 import { buildApp } from "../src/app.js";
 
 describe("v1 weather API", () => {
@@ -15,8 +16,12 @@ describe("v1 weather API", () => {
         RATE_LIMIT_MAX: 1000,
         RATE_LIMIT_WINDOW_MS: 60_000,
         LOG_LEVEL: "silent",
+        DATABASE_URL: process.env.DATABASE_URL ?? "file:./data/vitest.db",
       },
     });
+    await built.prisma.$executeRawUnsafe(
+      'CREATE TABLE IF NOT EXISTS "UserProfileRecord" ("deviceId" TEXT NOT NULL PRIMARY KEY, "profile" TEXT NOT NULL, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)',
+    );
     app = built.app;
     await app.ready();
   });
@@ -101,5 +106,36 @@ describe("v1 weather API", () => {
     const body = res.json() as { cards: { id: string }[]; heroSummary: string };
     expect(body.heroSummary.length).toBeGreaterThan(0);
     expect(body.cards.some((c) => c.id === "run-suitability")).toBe(true);
+  });
+
+  it("GET/PUT /v1/profile/:deviceId", async () => {
+    const missing = await app.inject({
+      method: "GET",
+      url: "/v1/profile/unknown-device-xyz",
+    });
+    expect(missing.statusCode).toBe(404);
+    expect((missing.json() as { error: { code: string } }).error.code).toBe("NOT_FOUND");
+
+    const profile = { ...profileFor("parent"), deviceId: "vitest-device-1" };
+    const mismatch = await app.inject({
+      method: "PUT",
+      url: "/v1/profile/other-device",
+      payload: profile,
+    });
+    expect(mismatch.statusCode).toBe(400);
+
+    const put = await app.inject({
+      method: "PUT",
+      url: "/v1/profile/vitest-device-1",
+      payload: profile,
+    });
+    expect(put.statusCode).toBe(200);
+    const get = await app.inject({
+      method: "GET",
+      url: "/v1/profile/vitest-device-1",
+    });
+    expect(get.statusCode).toBe(200);
+    const body = get.json() as { activePersona: string };
+    expect(body.activePersona).toBe("parent");
   });
 });

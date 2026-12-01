@@ -6,7 +6,7 @@
 - **Expo SDK 58** with **Expo Router**, typed routes, and New Architecture enabled.
 - **Plus Jakarta Sans** via `@expo-google-fonts/plus-jakarta-sans` (Inter alternative per spec).
 - **Strict TypeScript** everywhere; `@typescript-eslint/strictTypeChecked` at repo root.
-- **Shared package** builds to `dist/` for Node (API/tests); mobile resolves **source** via TS paths + Metro `watchFolders` for fast iteration.
+- **Shared package** builds to `dist/` for Node and Metro (do not point mobile `tsconfig` paths at `packages/shared/src`).
 - **Docs** live under `docs/` and `README.md`; update them at the end of each delivery phase.
 
 ## Weather & alerts (Phase 2)
@@ -20,8 +20,10 @@
 
 ## Product (upcoming)
 
-- **Auth:** anonymous **device ID** profile sync (`GET/PUT /v1/profile/:deviceId`) — Phase 5 with Prisma + SQLite.
-- **Engine location:** `packages/shared` — `buildHomeFeed()` used by API today; same package on mobile for offline (Phase 6).
+- **Auth:** anonymous **device ID** profile sync (`GET/PUT /v1/profile/:deviceId`) — Prisma + SQLite (`DATABASE_URL`).
+- **Engine location:** `packages/shared` — `buildHomeFeed()` on API and on-device when offline (cached snapshot).
+- **i18n:** lightweight `useI18n()` + `en`/`hi` maps (profile `language` field); extend before adding Punjabi copy.
+- **Notifications:** local only (no push server); severe/warning alerts, user opt-in in Settings.
 
 ## Personalisation (Phase 3)
 
