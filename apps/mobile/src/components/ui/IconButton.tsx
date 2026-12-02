@@ -17,6 +17,7 @@ export function IconButton({ icon: Icon, onPress, accessibilityLabel, selected }
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={selected !== undefined ? { selected } : undefined}
       onPress={() => {
         void Haptics.selectionAsync();
         onPress?.();
@@ -26,13 +27,18 @@ export function IconButton({ icon: Icon, onPress, accessibilityLabel, selected }
         {
           width: minTouchTarget,
           height: minTouchTarget,
-          borderRadius: theme.radii.md,
+          borderRadius: theme.radii.sm,
+          borderCurve: "continuous",
           backgroundColor: selected ? theme.colors.accentMuted : "transparent",
-          opacity: pressed ? 0.85 : 1,
+          opacity: pressed ? 0.8 : 1,
         },
       ]}
     >
-      <Icon size={22} color={theme.colors.text} strokeWidth={1.75} />
+      <Icon
+        size={20}
+        color={selected ? theme.colors.accent : theme.colors.text}
+        strokeWidth={1.75}
+      />
     </Pressable>
   );
 }

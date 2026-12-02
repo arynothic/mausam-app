@@ -51,4 +51,18 @@ Living log — update at the end of each phase (see [README](../README.md)).
 - Home list a11y, offline alert banner, layout animation on feed update
 - CI: Prisma generate + `pnpm build` before tests
 
+## Phase 8 — Atmospheric editorial UI redesign ✅
+
+- Created [`DESIGN.md`](../DESIGN.md) and redesigned `src/theme` with WCAG AA-verified light/dark palettes, `getHeroPalette()` contrast-safe sky moods, `heroTemp` (`72pt` Light) + `tabular-nums`, and tight `borderCurve: "continuous"` radii
+- Replaced card-heavy Home layout with a full-bleed sky hero, custom SVG `WeatherIllustration`, future-filtered `HourlyStrip`, featured + hairline advisory `InsightCard`s, responsive 7-day `DayRow`s, 2-column `WeatherMetricsGrid`, and `DaylightArc` (sunrise/sunset)
+- Refined `Forecast`, `Alerts`, `Places`, `Settings`, `Onboarding`, and `/dev/gallery` (vector persona icons replacing emojis, native `Switch` toggle, safe-area tab bar, `useReducedMotion()` skeleton, AsyncStorage hydration gate in `app/index.tsx`)
+- Optimized startup bundling via direct `@expo-google-fonts/plus-jakarta-sans` weight imports, `lucide-react-native/icons/*` subpath imports, and removing the duplicate `react-native-reanimated/plugin` from `babel.config.js`
+
+## Phase 9 — Live Open-Meteo weather & real GPS location ✅
+
+- Shared Open-Meteo URL builders, coordinate validation, `utc_offset_seconds` timestamp parsing, `hourly.visibility` mapping, and severe-threshold alert derivation in `@mausam/shared`
+- API updates: `CachedWeatherService` singleflight deduplication, `ImdWeatherProvider` backed by live Open-Meteo (mock isolation to `WEATHER_PROVIDER=mock` only), and global `LocationSearchService` query support
+- Mobile service layer (`openMeteoClient`, `weatherService`, `locationService`) with in-flight deduplication, direct Open-Meteo HTTPS fallback for Expo Go `--tunnel`, `expo-location` foreground permission + last-known fast path + reverse geocoding + error handling (denied/blocked, GPS off, timeout, network error, invalid coords)
+- Single-request cache-first `useWeatherQuery` driving `buildHomeFeed` & alerts locally, plus Reanimated WMO weather animations (honoring Reduce Motion), onboarding GPS setup, Places GPS + favourites management, and Today GPS refresh
+
 Progress report (Word): [MAUSAM_Project_Progress_Report.docx](./MAUSAM_Project_Progress_Report.docx)

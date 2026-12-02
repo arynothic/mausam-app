@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
-import { Check, ChevronRight } from "lucide-react-native";
 import { useTheme } from "@/theme/ThemeProvider";
 import { minTouchTarget } from "@/theme/typography";
 import { ThemedText } from "@/components/ui/Text";
+import { Icons } from "@/components/ui/icons";
 
 interface Props {
   title: string;
@@ -44,16 +44,25 @@ export function ListRow({
           style={[
             styles.iconWrap,
             {
-              backgroundColor: theme.colors.accentMuted,
+              backgroundColor: selected ? theme.colors.accentMuted : theme.colors.surfaceSubtle,
               borderRadius: theme.radii.sm,
+              borderCurve: "continuous",
             },
           ]}
         >
-          <Icon size={18} color={theme.colors.accent} strokeWidth={2} />
+          <Icon
+            size={18}
+            color={selected ? theme.colors.accent : theme.colors.textSecondary}
+            strokeWidth={1.75}
+          />
         </View>
       ) : null}
       <View style={styles.textWrap}>
-        <ThemedText variant="body" color={selected ? "accent" : "primary"}>
+        <ThemedText
+          variant="body"
+          color={selected ? "accent" : "primary"}
+          style={selected ? { fontFamily: theme.fontFamily.medium } : undefined}
+        >
           {title}
         </ThemedText>
         {subtitle ? (
@@ -64,9 +73,9 @@ export function ListRow({
       </View>
       {trailing ??
         (selected ? (
-          <Check size={20} color={theme.colors.accent} strokeWidth={2.25} />
+          <Icons.Check size={20} color={theme.colors.accent} strokeWidth={2.25} />
         ) : onPress ? (
-          <ChevronRight size={18} color={theme.colors.textTertiary} />
+          <Icons.ChevronRight size={18} color={theme.colors.textTertiary} strokeWidth={1.75} />
         ) : null)}
     </View>
   );
@@ -100,5 +109,6 @@ const styles = StyleSheet.create({
   },
   textWrap: {
     flex: 1,
+    minWidth: 0,
   },
 });

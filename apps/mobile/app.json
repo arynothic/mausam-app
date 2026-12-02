@@ -29,7 +29,12 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-location",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Mausam uses your location to load live local weather, rain timing, air quality, and severe weather alerts."
+        }
+      ],
       "expo-notifications",
       "expo-status-bar"
     ],

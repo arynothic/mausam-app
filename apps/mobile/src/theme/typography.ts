@@ -1,4 +1,7 @@
+import type { TextStyle } from "react-native";
+
 export const fontFamily = {
+  light: "PlusJakartaSans_300Light",
   regular: "PlusJakartaSans_400Regular",
   medium: "PlusJakartaSans_500Medium",
   semibold: "PlusJakartaSans_600SemiBold",
@@ -6,53 +9,69 @@ export const fontFamily = {
 } as const;
 
 export const typography = {
+  heroTemp: {
+    fontFamily: fontFamily.light,
+    fontSize: 72,
+    lineHeight: 76,
+    letterSpacing: -2.8,
+  },
   display: {
     fontFamily: fontFamily.regular,
-    fontSize: 56,
-    lineHeight: 60,
-    letterSpacing: -1.5,
+    fontSize: 44,
+    lineHeight: 48,
+    letterSpacing: -1.4,
   },
   title1: {
     fontFamily: fontFamily.semibold,
     fontSize: 28,
     lineHeight: 34,
-    letterSpacing: -0.5,
+    letterSpacing: -0.6,
   },
   title2: {
     fontFamily: fontFamily.semibold,
-    fontSize: 22,
-    lineHeight: 28,
+    fontSize: 21,
+    lineHeight: 26,
     letterSpacing: -0.3,
   },
   title3: {
-    fontFamily: fontFamily.medium,
-    fontSize: 18,
-    lineHeight: 24,
+    fontFamily: fontFamily.semibold,
+    fontSize: 17,
+    lineHeight: 23,
+    letterSpacing: -0.15,
   },
   body: {
     fontFamily: fontFamily.regular,
     fontSize: 16,
-    lineHeight: 24,
+    lineHeight: 23,
+    letterSpacing: 0,
   },
   bodySmall: {
     fontFamily: fontFamily.regular,
     fontSize: 14,
     lineHeight: 20,
-  },
-  caption: {
-    fontFamily: fontFamily.regular,
-    fontSize: 12,
-    lineHeight: 16,
+    letterSpacing: 0,
   },
   label: {
     fontFamily: fontFamily.medium,
     fontSize: 13,
     lineHeight: 18,
+    letterSpacing: 0.1,
+  },
+  caption: {
+    fontFamily: fontFamily.regular,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0.15,
+  },
+  micro: {
+    fontFamily: fontFamily.medium,
+    fontSize: 11,
+    lineHeight: 14,
     letterSpacing: 0.2,
   },
-} as const;
+} as const satisfies Record<string, TextStyle>;
 
 export type Typography = typeof typography;
 
-/** Minimum touch target (WCAG / HIG) */
-export const minTouchTarget = 44;
+/** Minimum accessible touch target across iOS (44pt) and Android (48dp). */
+export const minTouchTarget = 48;

@@ -1,4 +1,10 @@
-export const elevation = {
+import type { ViewStyle } from "react-native";
+
+/**
+ * Quiet editorial elevation: light mode uses subtle hairline + whisper lift;
+ * dark mode relies on tonal surface stepping rather than drop shadows.
+ */
+export const elevation: Record<"none" | "sm" | "md", ViewStyle> = {
   none: {
     shadowColor: "transparent",
     shadowOffset: { width: 0, height: 0 },
@@ -7,19 +13,19 @@ export const elevation = {
     elevation: 0,
   },
   sm: {
-    shadowColor: "#000",
+    shadowColor: "#141513",
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.04,
     shadowRadius: 3,
-    elevation: 2,
+    elevation: 1,
   },
   md: {
-    shadowColor: "#000",
+    shadowColor: "#141513",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.06,
     shadowRadius: 12,
-    elevation: 4,
+    elevation: 3,
   },
-} as const;
+};
 
 export type Elevation = typeof elevation;

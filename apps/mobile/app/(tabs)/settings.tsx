@@ -1,15 +1,14 @@
 import { router } from "expo-router";
-import { View } from "react-native";
-import { Globe, Palette, Smartphone } from "lucide-react-native";
+import { StyleSheet, View } from "react-native";
 import {
+  Button,
+  Icons,
+  ListRow,
   Screen,
   ScreenTitle,
-  ThemedText,
-  Card,
-  ListRow,
-  Button,
-  SegmentedControl,
   SectionHeader,
+  SegmentedControl,
+  ThemedText,
   Toggle,
 } from "@/components/ui";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -40,12 +39,12 @@ export default function SettingsScreen() {
       units: { ...profile.units, temperature: next },
     };
     useProfileStore.setState({ profile: updated });
-    void syncProfile();
+    void syncProfile().catch(() => undefined);
   };
 
   const onLanguage = (next: "en" | "hi") => {
     setLanguage(next);
-    void syncProfile();
+    void syncProfile().catch(() => undefined);
   };
 
   const onNotifications = async (on: boolean) => {
@@ -57,14 +56,24 @@ export default function SettingsScreen() {
   };
 
   return (
-    <Screen scroll>
+    <Screen scroll edges={["top"]}>
       <ScreenTitle>{t("settings.title")}</ScreenTitle>
 
       <SectionHeader
         title={t("settings.preferences")}
         style={{ marginTop: theme.spacing[6], marginBottom: theme.spacing[3] }}
       />
-      <Card style={{ gap: theme.spacing[4] }}>
+      <View
+        style={[
+          styles.sectionGroup,
+          {
+            borderTopColor: theme.colors.border,
+            borderBottomColor: theme.colors.border,
+            paddingVertical: theme.spacing[4],
+            gap: theme.spacing[4],
+          },
+        ]}
+      >
         <View style={{ gap: theme.spacing[2] }}>
           <ThemedText variant="label" color="secondary">
             {t("settings.language")}
@@ -75,7 +84,9 @@ export default function SettingsScreen() {
               { value: "hi", label: "हिंदी" },
             ]}
             value={language === "hi" ? "hi" : "en"}
-            onChange={(v) => { onLanguage(v); }}
+            onChange={(v) => {
+              onLanguage(v);
+            }}
           />
         </View>
 
@@ -89,52 +100,73 @@ export default function SettingsScreen() {
               { value: "fahrenheit", label: "°F (Fahrenheit)" },
             ]}
             value={units}
-            onChange={(v) => { setTempUnit(v); }}
+            onChange={(v) => {
+              setTempUnit(v);
+            }}
           />
         </View>
-      </Card>
+      </View>
 
       <SectionHeader
         title={t("settings.notificationsSection")}
         style={{ marginTop: theme.spacing[6], marginBottom: theme.spacing[3] }}
       />
-      <Card>
+      <View
+        style={[
+          styles.sectionGroup,
+          {
+            borderTopColor: theme.colors.border,
+            borderBottomColor: theme.colors.border,
+            paddingVertical: theme.spacing[3],
+          },
+        ]}
+      >
         <Toggle
           label={t("settings.notifications")}
           accessibilityHint={t("settings.notificationsHint")}
           value={notificationsEnabled}
-          onValueChange={(v) => { onNotifications(v).catch(() => undefined); }}
+          onValueChange={(v) => {
+            onNotifications(v).catch(() => undefined);
+          }}
         />
         <ThemedText variant="caption" color="secondary" style={{ marginTop: theme.spacing[1] }}>
           {t("settings.notificationsHint")}
         </ThemedText>
-      </Card>
+      </View>
 
       <SectionHeader
         title={t("settings.diagnostics")}
-        style={{ marginTop: theme.spacing[6], marginBottom: theme.spacing[3] }}
+        style={{ marginTop: theme.spacing[6], marginBottom: theme.spacing[2] }}
       />
-      <Card>
+      <View
+        style={{
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderColor: theme.colors.border,
+        }}
+      >
         <ListRow
-          icon={Globe}
+          icon={Icons.Globe}
           title={t("settings.apiBase")}
           subtitle={getApiBaseUrl()}
           divider
         />
         <ListRow
-          icon={Smartphone}
+          icon={Icons.Smartphone}
           title={t("settings.deviceId")}
           subtitle={profile?.deviceId ?? "—"}
-          divider
+          divider={__DEV__}
         />
-        <ListRow
-          icon={Palette}
-          title={t("settings.gallery")}
-          onPress={() => {
-            router.push("/dev/gallery");
-          }}
-        />
-      </Card>
+        {__DEV__ ? (
+          <ListRow
+            icon={Icons.Palette}
+            title={t("settings.gallery")}
+            onPress={() => {
+              router.push("/dev/gallery");
+            }}
+          />
+        ) : null}
+      </View>
 
       <View style={{ marginTop: theme.spacing[6] }}>
         <Button
@@ -149,3 +181,10 @@ export default function SettingsScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  sectionGroup: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+});

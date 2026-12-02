@@ -24,3 +24,7 @@ export { getSeverityStyles } from "./severity";
 export { OfflineBanner } from "./OfflineBanner";
 export { SearchInput } from "./SearchInput";
 export { SectionHeader } from "./SectionHeader";
+export { WeatherIllustration } from "./WeatherIllustration";
+export { DaylightArc } from "./DaylightArc";
+export { WeatherMetricsGrid, type WeatherMetricItem } from "./WeatherMetricsGrid";
+export { Icons, PERSONA_ICONS } from "./icons";

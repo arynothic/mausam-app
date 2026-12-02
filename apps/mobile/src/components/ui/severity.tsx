@@ -1,12 +1,7 @@
 import type { Severity } from "@mausam/shared";
 import type { Theme } from "@/theme";
 import type { LucideIcon } from "lucide-react-native";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Info,
-  OctagonAlert,
-} from "lucide-react-native";
+import { Icons } from "@/components/ui/icons";
 
 export function getSeverityStyles(
   severity: Severity,
@@ -27,11 +22,11 @@ export function getSeverityStyles(
     severe: "Severe",
   };
   const icons: Record<Severity, LucideIcon> = {
-    info: Info,
-    good: CheckCircle2,
-    caution: AlertTriangle,
-    warning: AlertTriangle,
-    severe: OctagonAlert,
+    info: Icons.Info,
+    good: Icons.CheckCircle2,
+    caution: Icons.AlertTriangle,
+    warning: Icons.AlertTriangle,
+    severe: Icons.OctagonAlert,
   };
   return {
     Icon: icons[severity],

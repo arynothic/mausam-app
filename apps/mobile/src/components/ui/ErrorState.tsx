@@ -1,8 +1,8 @@
 import { View } from "react-native";
-import { WifiOff } from "lucide-react-native";
 import { useTheme } from "@/theme/ThemeProvider";
-import { ThemedText, ScreenTitle } from "@/components/ui/Text";
+import { ThemedText } from "@/components/ui/Text";
 import { Button } from "@/components/ui/Button";
+import { Icons } from "@/components/ui/icons";
 
 interface Props {
   title?: string;
@@ -11,7 +11,7 @@ interface Props {
 }
 
 export function ErrorState({
-  title = "Something went wrong",
+  title = "Unable to load",
   message = "Check your connection and try again.",
   onRetry,
 }: Props) {
@@ -25,10 +25,14 @@ export function ErrorState({
       }}
       accessibilityRole="alert"
     >
-      <WifiOff size={40} color={theme.colors.severity.warning.fg} strokeWidth={1.5} />
-      <ScreenTitle style={{ marginTop: theme.spacing[4], textAlign: "center" }}>
+      <Icons.WifiOff size={34} color={theme.colors.severity.warning.fg} strokeWidth={1.6} />
+      <ThemedText
+        variant="title2"
+        accessibilityRole="header"
+        style={{ marginTop: theme.spacing[4], textAlign: "center" }}
+      >
         {title}
-      </ScreenTitle>
+      </ThemedText>
       <ThemedText color="secondary" style={{ marginTop: theme.spacing[2], textAlign: "center" }}>
         {message}
       </ThemedText>

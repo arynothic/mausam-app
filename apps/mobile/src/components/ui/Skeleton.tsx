@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { View, type ViewStyle } from "react-native";
 import Animated, {
+  cancelAnimation,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
@@ -17,11 +19,20 @@ interface Props {
 
 export function Skeleton({ height = 16, width = "100%", borderRadius, style }: Props) {
   const theme = useTheme();
-  const opacity = useSharedValue(0.45);
+  const reducedMotion = useReducedMotion();
+  const opacity = useSharedValue(reducedMotion ? 0.6 : 0.45);
 
   useEffect(() => {
-    opacity.value = withRepeat(withTiming(0.9, { duration: 900 }), -1, true);
-  }, [opacity]);
+    if (reducedMotion) {
+      cancelAnimation(opacity);
+      opacity.value = 0.6;
+      return;
+    }
+    opacity.value = withRepeat(withTiming(0.85, { duration: 1000 }), -1, true);
+    return () => {
+      cancelAnimation(opacity);
+    };
+  }, [opacity, reducedMotion]);
 
   const anim = useAnimatedStyle(() => ({ opacity: opacity.value }));
 
@@ -33,6 +44,7 @@ export function Skeleton({ height = 16, width = "100%", borderRadius, style }: P
           height,
           width,
           borderRadius: borderRadius ?? theme.radii.sm,
+          borderCurve: "continuous",
           backgroundColor: theme.colors.surfaceMuted,
         },
         style,

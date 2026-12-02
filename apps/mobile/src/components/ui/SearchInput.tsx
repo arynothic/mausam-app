@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
-import { Search, X } from "lucide-react-native";
 import { useTheme } from "@/theme/ThemeProvider";
 import { minTouchTarget, typography } from "@/theme/typography";
+import { Icons } from "@/components/ui/icons";
 
 interface Props extends Omit<TextInputProps, "style"> {
   value: string;
@@ -19,19 +19,20 @@ export function SearchInput({ value, onChangeText, onClear, placeholder, ...rest
       style={[
         styles.container,
         {
-          minHeight: minTouchTarget + 4,
+          minHeight: minTouchTarget,
           backgroundColor: theme.colors.surface,
-          borderRadius: theme.radii.lg,
-          borderColor: focused ? theme.colors.accent : theme.colors.border,
+          borderRadius: theme.radii.md,
+          borderCurve: "continuous",
+          borderColor: focused ? theme.colors.accent : theme.colors.borderStrong,
           paddingHorizontal: theme.spacing[3],
           gap: theme.spacing[2],
         },
       ]}
     >
-      <Search
+      <Icons.Search
         size={18}
         color={focused ? theme.colors.accent : theme.colors.textTertiary}
-        strokeWidth={2}
+        strokeWidth={1.85}
       />
       <TextInput
         {...rest}
@@ -59,7 +60,7 @@ export function SearchInput({ value, onChangeText, onClear, placeholder, ...rest
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Clear search"
-          hitSlop={8}
+          hitSlop={10}
           onPress={() => {
             onChangeText("");
             onClear?.();
@@ -69,7 +70,7 @@ export function SearchInput({ value, onChangeText, onClear, placeholder, ...rest
             { backgroundColor: theme.colors.surfaceMuted },
           ]}
         >
-          <X size={14} color={theme.colors.textSecondary} strokeWidth={2.25} />
+          <Icons.X size={14} color={theme.colors.textSecondary} strokeWidth={2} />
         </Pressable>
       ) : null}
     </View>
@@ -87,9 +88,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   clearBtn: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
     alignItems: "center",
     justifyContent: "center",
   },

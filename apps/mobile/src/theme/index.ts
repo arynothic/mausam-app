@@ -44,8 +44,9 @@ export {
   weatherGradients,
   weatherGradientsDark,
   getWeatherGradient,
+  getHeroPalette,
   defaultWeatherMood,
   deriveWeatherMood,
 } from "./weatherGradients";
-export type { WeatherMood } from "./weatherGradients";
+export type { WeatherMood, HeroPalette } from "./weatherGradients";
 export type { ColorScheme, ThemeColors } from "./colors";

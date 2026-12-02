@@ -1,17 +1,17 @@
-import { RefreshControl, View } from "react-native";
+import { RefreshControl, StyleSheet, View } from "react-native";
 import {
-  Screen,
-  ScreenTitle,
-  ThemedText,
-  Card,
   AlertBanner,
   EmptyState,
-  Skeleton,
   ErrorState,
+  Screen,
+  ScreenTitle,
+  Skeleton,
+  ThemedText,
 } from "@/components/ui";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useAlertsQuery } from "@/hooks/useMausamQueries";
 import { useActiveLocation } from "@/store/profileStore";
+import { describeWeatherError } from "@/lib/locationErrorMessage";
 import { useI18n } from "@/i18n";
 
 function formatWindow(fromIso: string, toIso: string): string {
@@ -34,31 +34,51 @@ export default function AlertsScreen() {
   const theme = useTheme();
   const { t } = useI18n();
   const loc = useActiveLocation();
-  const { data, isLoading, isError, refetch, isRefetching } = useAlertsQuery();
+  const { data, isLoading, isError, error, refetch, isRefetching } = useAlertsQuery();
 
   return (
     <Screen
       scroll
+      edges={["top"]}
       scrollProps={{
         refreshControl: (
-          <RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} />
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => {
+              void refetch();
+            }}
+          />
         ),
       }}
     >
       <ScreenTitle>{t("alerts.title")}</ScreenTitle>
       <ThemedText variant="bodySmall" color="secondary" style={{ marginTop: theme.spacing[1] }}>
-        {loc?.name ? `${loc.name} · ${t("alerts.subtitle")}` : t("alerts.subtitle")}
+        {loc?.name ? `${loc.name}  ·  ${t("alerts.subtitle")}` : t("alerts.subtitle")}
       </ThemedText>
 
       <View style={{ marginTop: theme.spacing[6], gap: theme.spacing[3] }}>
         {isLoading ? (
           <Skeleton height={110} />
         ) : isError ? (
-          <ErrorState onRetry={() => { void refetch(); }} />
+          <ErrorState
+            message={describeWeatherError(error, t)}
+            onRetry={() => {
+              void refetch();
+            }}
+          />
         ) : !data?.alerts.length ? (
-          <Card>
+          <View
+            style={[
+              styles.emptyWrap,
+              {
+                borderTopWidth: StyleSheet.hairlineWidth,
+                borderBottomWidth: StyleSheet.hairlineWidth,
+                borderColor: theme.colors.border,
+              },
+            ]}
+          >
             <EmptyState title={t("alerts.empty")} message={t("alerts.emptyMsg")} />
-          </Card>
+          </View>
         ) : (
           data.alerts.map((alert) => (
             <AlertBanner
@@ -77,3 +97,9 @@ export default function AlertsScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  emptyWrap: {
+    width: "100%",
+  },
+});

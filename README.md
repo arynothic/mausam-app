@@ -61,37 +61,40 @@ See **[docs/DEMO.md](./docs/DEMO.md)** for the 5-minute evaluator walkthrough.
 
 ## Documentation
 
-| Doc | Contents |
-| --- | -------- |
-| [docs/DEMO.md](./docs/DEMO.md) | Evaluator demo script |
-| [docs/PHASES.md](./docs/PHASES.md) | Phase-by-phase delivery log |
-| [docs/ENGINE.md](./docs/ENGINE.md) | Personalisation engine guide |
-| [docs/MOBILE.md](./docs/MOBILE.md) | Mobile UI components + gallery |
-| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Data flow, package roles, doc index |
-| [docs/API.md](./docs/API.md) | REST v1 endpoints, errors, env vars |
-| [DECISIONS.md](./DECISIONS.md) | Engineering and product defaults |
+| Doc                                            | Contents                                   |
+| ---------------------------------------------- | ------------------------------------------ |
+| [docs/DEMO.md](./docs/DEMO.md)                 | Evaluator demo script                      |
+| [docs/PHASES.md](./docs/PHASES.md)             | Phase-by-phase delivery log                |
+| [docs/ENGINE.md](./docs/ENGINE.md)             | Personalisation engine guide               |
+| [docs/MOBILE.md](./docs/MOBILE.md)             | Mobile UI components + gallery             |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Data flow, package roles, doc index        |
+| [docs/API.md](./docs/API.md)                   | REST v1 endpoints, errors, env vars        |
+| [DESIGN.md](./DESIGN.md)                       | Mobile design system, tokens, and UX rules |
+| [DECISIONS.md](./DECISIONS.md)                 | Engineering and product defaults           |
 
 ## Phase status
 
-| Phase | Status | Scope |
-| ----- | ------ | ----- |
-| **1** | Done | Monorepo, shared schemas/personas, theme tokens, lint/CI |
-| **2** | Done | Weather providers, cache, `/v1/weather`, `/v1/alerts`, `/v1/locations/search` |
-| **3** | Done | Personalisation engine, `POST /v1/feed`, `pnpm demo:feed` |
-| **4** | Done | UI library + `/dev/gallery` ([MOBILE.md](./docs/MOBILE.md)) |
-| **5** | Done | Onboarding, tab screens, profile API, live feed ([MOBILE.md](./docs/MOBILE.md)) |
-| **6** | Done | Offline feed, EN/HI i18n, alert notifications ([MOBILE.md](./docs/MOBILE.md)) |
-| **7** | Done | Demo script, a11y polish, CI hardening ([DEMO.md](./docs/DEMO.md)) |
+| Phase | Status | Scope                                                                                                                                                |
+| ----- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1** | Done   | Monorepo, shared schemas/personas, theme tokens, lint/CI                                                                                             |
+| **2** | Done   | Weather providers, cache, `/v1/weather`, `/v1/alerts`, `/v1/locations/search`                                                                        |
+| **3** | Done   | Personalisation engine, `POST /v1/feed`, `pnpm demo:feed`                                                                                            |
+| **4** | Done   | UI library + `/dev/gallery` ([MOBILE.md](./docs/MOBILE.md))                                                                                          |
+| **5** | Done   | Onboarding, tab screens, profile API, live feed ([MOBILE.md](./docs/MOBILE.md))                                                                      |
+| **6** | Done   | Offline feed, EN/HI i18n, alert notifications ([MOBILE.md](./docs/MOBILE.md))                                                                        |
+| **7** | Done   | Demo script, a11y polish, CI hardening ([DEMO.md](./docs/DEMO.md))                                                                                   |
+| **8** | Done   | Atmospheric editorial UI redesign, [DESIGN.md](./DESIGN.md), startup font/icon optimization ([MOBILE.md](./docs/MOBILE.md))                          |
+| **9** | Done   | Live Open-Meteo weather & AQI, fast last-known + live GPS (`expo-location`), saved favourites, tunnel HTTPS fallback ([MOBILE.md](./docs/MOBILE.md)) |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  Mobile[Expo App] --> API[Fastify API]
+  Mobile[Expo App + GPS] --> API[Fastify API]
+  Mobile -. Tunnel / Offline API fallback .-> OpenMeteo[Open-Meteo]
   API --> Engine[Personalisation Engine]
   API --> Provider[WeatherProvider]
-  Provider --> OpenMeteo[Open-Meteo]
-  Provider --> IMD[IMD Adapter]
+  Provider --> OpenMeteo
   Engine --> Shared[@mausam/shared]
   Mobile --> Shared
 ```

@@ -11,15 +11,15 @@ interface Props {
   size?: number;
 }
 
-/** Semi-circular gauge for UV, AQI, run score, etc. */
-export function Gauge({ value, max = 100, label, unit, size = 120 }: Props) {
+/** Minimalist semi-circular arc gauge for suitability score, UV, or AQI. */
+export function Gauge({ value, max = 100, label, unit, size = 108 }: Props) {
   const theme = useTheme();
   const clamped = Math.min(max, Math.max(0, value));
   const pct = clamped / max;
-  const stroke = 10;
+  const stroke = 7;
   const r = (size - stroke) / 2;
   const cx = size / 2;
-  const cy = size / 2 + 8;
+  const cy = size / 2 + 6;
   const startAngle = Math.PI;
   const endAngle = startAngle + Math.PI * pct;
   const x1 = cx + r * Math.cos(startAngle);
@@ -36,18 +36,38 @@ export function Gauge({ value, max = 100, label, unit, size = 120 }: Props) {
       accessibilityLabel={`${label} ${String(Math.round(clamped))}${unit ?? ""} out of ${String(max)}`}
       style={{ alignItems: "center", width: size }}
     >
-      <Svg width={size} height={size * 0.65}>
-        <Path d={track} stroke={theme.colors.surfaceMuted} strokeWidth={stroke} fill="none" />
-        <Path d={fill} stroke={theme.colors.accent} strokeWidth={stroke} fill="none" strokeLinecap="round" />
-        <Circle cx={cx} cy={cy} r={3} fill={theme.colors.accent} />
+      <Svg width={size} height={size * 0.62}>
+        <Path
+          d={track}
+          stroke={theme.colors.surfaceMuted}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          fill="none"
+        />
+        {pct > 0 ? (
+          <Path
+            d={fill}
+            stroke={theme.colors.accent}
+            strokeWidth={stroke}
+            fill="none"
+            strokeLinecap="round"
+          />
+        ) : null}
+        <Circle cx={x2} cy={y2} r={2.5} fill={theme.colors.accent} />
       </Svg>
-      <ThemedText variant="display" style={{ fontSize: 32, lineHeight: 36, marginTop: -theme.spacing[2] }}>
+      <ThemedText
+        variant="title1"
+        numeric
+        style={{ marginTop: -theme.spacing[2] }}
+      >
         {String(Math.round(clamped))}
         {unit ?? ""}
       </ThemedText>
-      <ThemedText variant="caption" color="secondary">
-        {label}
-      </ThemedText>
+      {label ? (
+        <ThemedText variant="caption" color="secondary" numberOfLines={1}>
+          {label}
+        </ThemedText>
+      ) : null}
     </View>
   );
 }

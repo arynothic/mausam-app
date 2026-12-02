@@ -1,8 +1,8 @@
 import { StyleSheet, View } from "react-native";
 import type { Units } from "@mausam/shared";
-import { Droplets } from "lucide-react-native";
 import { useTheme } from "@/theme/ThemeProvider";
 import { ThemedText } from "@/components/ui/Text";
+import { Icons } from "@/components/ui/icons";
 import { formatTemp, getWeatherIcon } from "@/lib/weatherFormat";
 
 interface Props {
@@ -35,11 +35,14 @@ export function DayRow({
   const rangeMax = weekMaxC ?? tempMaxC;
   const span = Math.max(1, rangeMax - rangeMin);
   const leftPct = Math.max(0, Math.min(100, ((tempMinC - rangeMin) / span) * 100));
-  const widthPct = Math.max(8, Math.min(100 - leftPct, ((tempMaxC - tempMinC) / span) * 100));
+  const widthPct = Math.max(10, Math.min(100 - leftPct, ((tempMaxC - tempMinC) / span) * 100));
+  const roundedPrecip =
+    precipPct !== undefined && precipPct > 20 ? Math.round(precipPct) : null;
 
   return (
     <View
-      accessibilityLabel={`${dayLabel}, high ${formatTemp(tempMaxC, unit)}, low ${formatTemp(tempMinC, unit)}`}
+      accessible
+      accessibilityLabel={`${dayLabel}, high ${formatTemp(tempMaxC, unit)}, low ${formatTemp(tempMinC, unit)}${roundedPrecip !== null ? `, ${String(roundedPrecip)}% chance of rain` : ""}`}
       style={[
         styles.row,
         {
@@ -50,51 +53,60 @@ export function DayRow({
         },
       ]}
     >
-      <ThemedText variant="bodySmall" style={styles.dayLabel} numberOfLines={1}>
-        {dayLabel}
-      </ThemedText>
-
-      <View style={styles.iconCol}>
-        <Icon size={20} color={theme.colors.textSecondary} strokeWidth={1.75} />
+      <View style={styles.dayCol}>
+        <ThemedText variant="bodySmall" numberOfLines={1} style={styles.dayText}>
+          {dayLabel}
+        </ThemedText>
       </View>
 
-      {precipPct !== undefined && precipPct > 20 ? (
-        <View style={styles.precipCol}>
-          <Droplets size={11} color={theme.colors.accent} strokeWidth={2} />
-          <ThemedText variant="caption" color="accent">
-            {String(Math.round(precipPct))}%
-          </ThemedText>
-        </View>
-      ) : (
-        <View style={styles.precipCol} />
-      )}
+      <View style={styles.conditionCol}>
+        <Icon size={18} color={theme.colors.textSecondary} strokeWidth={1.75} />
+        {roundedPrecip !== null ? (
+          <View style={styles.precipTag}>
+            <Icons.Droplets size={10} color={theme.colors.weather.rain} strokeWidth={2} />
+            <ThemedText
+              variant="micro"
+              numeric
+              style={{ color: theme.colors.weather.rain }}
+            >
+              {String(roundedPrecip)}%
+            </ThemedText>
+          </View>
+        ) : null}
+      </View>
 
-      <ThemedText variant="bodySmall" color="secondary" style={styles.tempCol}>
-        {formatTemp(tempMinC, unit)}
-      </ThemedText>
+      <View style={styles.rangeWrap}>
+        <ThemedText variant="bodySmall" color="secondary" numeric style={styles.tempMin}>
+          {formatTemp(tempMinC, unit)}
+        </ThemedText>
 
-      <View
-        style={[
-          styles.barTrack,
-          { backgroundColor: theme.colors.surfaceMuted, borderRadius: theme.radii.pill },
-        ]}
-      >
         <View
           style={[
-            styles.barFill,
-            {
-              left: `${String(leftPct)}%`,
-              width: `${String(widthPct)}%`,
-              backgroundColor: theme.colors.accent,
-              borderRadius: theme.radii.pill,
-            },
+            styles.barTrack,
+            { backgroundColor: theme.colors.surfaceMuted, borderRadius: theme.radii.pill },
           ]}
-        />
-      </View>
+        >
+          <View
+            style={[
+              styles.barFill,
+              {
+                left: `${String(leftPct)}%`,
+                width: `${String(widthPct)}%`,
+                backgroundColor: theme.colors.accent,
+                borderRadius: theme.radii.pill,
+              },
+            ]}
+          />
+        </View>
 
-      <ThemedText variant="body" style={[styles.tempCol, styles.tempRight]}>
-        {formatTemp(tempMaxC, unit)}
-      </ThemedText>
+        <ThemedText
+          variant="bodySmall"
+          numeric
+          style={[styles.tempMax, { fontFamily: theme.fontFamily.semibold }]}
+        >
+          {formatTemp(tempMaxC, unit)}
+        </ThemedText>
+      </View>
     </View>
   );
 }
@@ -103,29 +115,44 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
+    minHeight: 44,
   },
-  dayLabel: {
-    width: 96,
+  dayCol: {
+    flexBasis: "30%",
+    flexShrink: 1,
+    minWidth: 78,
   },
-  iconCol: {
-    width: 26,
-    alignItems: "center",
+  dayText: {
+    fontWeight: "500",
   },
-  precipCol: {
-    width: 44,
+  conditionCol: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 2,
+    gap: 4,
+    width: 60,
   },
-  tempCol: {
-    width: 34,
+  precipTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 1,
   },
-  tempRight: {
+  rangeWrap: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  tempMin: {
+    minWidth: 30,
+    textAlign: "right",
+  },
+  tempMax: {
+    minWidth: 30,
     textAlign: "right",
   },
   barTrack: {
     flex: 1,
-    height: 6,
+    height: 4,
     position: "relative",
     overflow: "hidden",
   },

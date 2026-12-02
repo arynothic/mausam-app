@@ -8,6 +8,8 @@ import { gridKey } from "../weather/codes.js";
 import type { WeatherProvider } from "../weather/types.js";
 
 export class CachedWeatherService {
+  private readonly inFlight = new Map<string, Promise<WeatherSnapshot>>();
+
   constructor(
     private readonly provider: WeatherProvider,
     private readonly cache: CacheStore,
@@ -18,9 +20,21 @@ export class CachedWeatherService {
     const cached = await this.cache.get(key);
     if (cached !== undefined) return cached as WeatherSnapshot;
 
-    const fresh = await this.provider.fetchSnapshot(location);
-    await this.cache.set(key, fresh, CACHE_TTL_MS.snapshot);
-    return fresh;
+    const existing = this.inFlight.get(key);
+    if (existing) return existing;
+
+    const request = (async () => {
+      try {
+        const fresh = await this.provider.fetchSnapshot(location);
+        await this.cache.set(key, fresh, CACHE_TTL_MS.snapshot);
+        return fresh;
+      } finally {
+        this.inFlight.delete(key);
+      }
+    })();
+
+    this.inFlight.set(key, request);
+    return request;
   }
 }
 

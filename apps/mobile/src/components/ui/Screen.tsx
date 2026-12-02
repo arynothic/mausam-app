@@ -12,6 +12,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 type Props = PropsWithChildren<{
   scroll?: boolean;
   edges?: Edge[];
+  padded?: boolean;
   style?: ViewStyle;
   contentContainerStyle?: ViewStyle;
   scrollProps?: ScrollViewProps;
@@ -23,6 +24,7 @@ export function Screen({
   children,
   scroll = false,
   edges = ["top", "bottom"],
+  padded = true,
   style,
   contentContainerStyle,
   scrollProps,
@@ -30,13 +32,17 @@ export function Screen({
   accessibilityLabel,
 }: Props) {
   const theme = useTheme();
-  const padding = theme.spacing[5];
+  const horizontal = padded ? theme.spacing[5] : 0;
+  const topPad = padded ? (header ? theme.spacing[2] : theme.spacing[4]) : 0;
 
   const body = scroll ? (
     <ScrollView
       contentContainerStyle={[
         styles.scrollContent,
-        { padding, paddingTop: header ? theme.spacing[2] : padding },
+        {
+          paddingHorizontal: horizontal,
+          paddingTop: topPad,
+        },
         contentContainerStyle,
       ]}
       showsVerticalScrollIndicator={false}
@@ -45,7 +51,15 @@ export function Screen({
       {children}
     </ScrollView>
   ) : (
-    <View style={[styles.fill, { padding }, contentContainerStyle]}>{children}</View>
+    <View
+      style={[
+        styles.fill,
+        { paddingHorizontal: horizontal, paddingTop: topPad },
+        contentContainerStyle,
+      ]}
+    >
+      {children}
+    </View>
   );
 
   return (
@@ -62,5 +76,5 @@ export function Screen({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  scrollContent: { paddingBottom: 48 },
+  scrollContent: { paddingBottom: 40 },
 });

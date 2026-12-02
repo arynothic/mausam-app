@@ -1,5 +1,6 @@
 import type { NamedLocation, WeatherAlert, WeatherSnapshot } from "@mausam/shared";
 import { gridKey, locationIdFromPoint, wmoConditionText } from "./codes.js";
+import { OpenMeteoWeatherProvider } from "./open-meteo.js";
 import type { WeatherProvider, WeatherProviderOptions } from "./types.js";
 
 function seededNumber(lat: number, lon: number, salt: number): number {
@@ -90,23 +91,23 @@ export class MockWeatherProvider implements WeatherProvider {
   }
 }
 
+/**
+ * Legacy IMD adapter route: delegates to live Open-Meteo weather data so
+ * `WEATHER_PROVIDER=imd` never serves synthetic mock weather.
+ */
 export class ImdWeatherProvider implements WeatherProvider {
   readonly id = "imd" as const;
-  private readonly fallback: MockWeatherProvider;
+  private readonly upstream: OpenMeteoWeatherProvider;
 
-  constructor(_options?: WeatherProviderOptions) {
-    this.fallback = new MockWeatherProvider();
+  constructor(options?: WeatherProviderOptions) {
+    this.upstream = new OpenMeteoWeatherProvider(options);
   }
 
-  /**
-   * TODO: Integrate IMD MOS/nowcast endpoints and CAP warning feeds.
-   * Requires credentials, allowlisting, and field mapping to WeatherSnapshot.
-   */
-  fetchSnapshot(location: NamedLocation): Promise<WeatherSnapshot> {
-    return this.fallback.fetchSnapshot(location).then((snap) => ({
+  async fetchSnapshot(location: NamedLocation): Promise<WeatherSnapshot> {
+    const snap = await this.upstream.fetchSnapshot(location);
+    return {
       ...snap,
       provider: "imd",
-      alerts: snap.alerts.map((a) => ({ ...a, source: "imd" as const })),
-    }));
+    };
   }
 }

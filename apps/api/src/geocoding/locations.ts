@@ -1,22 +1,13 @@
 import {
+  buildOpenMeteoGeocodingUrl,
+  mapOpenMeteoGeocodeResults,
   searchIndiaSeeds,
   type NamedLocation,
+  type OpenMeteoGeocodeJson,
   NamedLocationSchema,
 } from "@mausam/shared";
 import { CACHE_TTL_MS, type CacheStore } from "../lib/cache.js";
 import type { WeatherProviderOptions } from "../weather/types.js";
-
-interface OpenMeteoGeocodeResult {
-  results?: {
-    id: number;
-    name: string;
-    latitude: number;
-    longitude: number;
-    country_code?: string;
-    admin1?: string;
-    admin2?: string;
-  }[];
-}
 
 function seedToNamed(seed: ReturnType<typeof searchIndiaSeeds>[number]): NamedLocation {
   return NamedLocationSchema.parse({
@@ -41,8 +32,12 @@ export class LocationSearchService {
   async search(query: string, limit: number): Promise<NamedLocation[]> {
     const seeds = searchIndiaSeeds(query, limit).map(seedToNamed);
     const remote = await this.fetchOpenMeteo(query, limit);
+    const prioritizedRemote = [
+      ...remote.filter((loc) => loc.country === "IN"),
+      ...remote.filter((loc) => loc.country !== "IN"),
+    ];
     const merged = [...seeds];
-    for (const loc of remote) {
+    for (const loc of prioritizedRemote) {
       if (!merged.some((m) => m.id === loc.id)) merged.push(loc);
     }
     return merged.slice(0, limit);
@@ -58,26 +53,13 @@ export class LocationSearchService {
       }
     }
 
-    const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
-    url.searchParams.set("name", query);
-    url.searchParams.set("count", String(limit));
-    url.searchParams.set("language", "en");
-    url.searchParams.set("countryCode", "IN");
+    const url = new URL(buildOpenMeteoGeocodingUrl(query, limit));
 
     try {
       const res = await this.fetchImpl(url, { signal: AbortSignal.timeout(5000) });
       if (!res.ok) return [];
-      const json = (await res.json()) as OpenMeteoGeocodeResult;
-      const parsed = (json.results ?? []).map((r) =>
-        NamedLocationSchema.parse({
-          id: `om-${String(r.id)}`,
-          name: r.name,
-          district: r.admin2,
-          state: r.admin1,
-          country: r.country_code ?? "IN",
-          point: { lat: r.latitude, lon: r.longitude },
-        }),
-      );
+      const json = (await res.json()) as OpenMeteoGeocodeJson;
+      const parsed = mapOpenMeteoGeocodeResults(json);
       if (this.cache) {
         await this.cache.set(cacheKey, parsed, CACHE_TTL_MS.geocode);
       }

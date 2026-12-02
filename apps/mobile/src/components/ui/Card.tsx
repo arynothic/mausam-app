@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
-import { elevation } from "@/theme/elevation";
 
 interface Props {
   children: ReactNode;
   onPress?: () => void;
   style?: ViewStyle;
   padded?: boolean;
+  elevated?: boolean;
   accessibilityLabel?: string;
 }
 
@@ -16,17 +16,22 @@ export function Card({
   onPress,
   style,
   padded = true,
+  elevated = false,
   accessibilityLabel,
 }: Props) {
   const theme = useTheme();
+  const shadowStyle =
+    elevated && theme.scheme === "light" ? theme.elevation.sm : theme.elevation.none;
+
   const inner = (
     <View
       style={[
         styles.card,
-        elevation.sm,
+        shadowStyle,
         {
           backgroundColor: theme.colors.surface,
-          borderRadius: theme.radii.lg,
+          borderRadius: theme.radii.md,
+          borderCurve: "continuous",
           borderColor: theme.colors.border,
           padding: padded ? theme.spacing[4] : 0,
         },
@@ -43,7 +48,7 @@ export function Card({
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
-        style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}
+        style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
       >
         {inner}
       </Pressable>

@@ -1,8 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
-import { elevation } from "@/theme/elevation";
-import { minTouchTarget } from "@/theme/typography";
 import { ThemedText } from "@/components/ui/Text";
 
 interface Props<T extends string> {
@@ -27,7 +25,8 @@ export function SegmentedControl<T extends string>({
         styles.wrap,
         {
           backgroundColor: theme.colors.surfaceMuted,
-          borderRadius: theme.radii.lg,
+          borderRadius: theme.radii.md,
+          borderCurve: "continuous",
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: theme.colors.border,
           padding: 3,
@@ -49,15 +48,22 @@ export function SegmentedControl<T extends string>({
             }}
             style={[
               styles.segment,
-              selected ? elevation.sm : undefined,
+              selected && theme.scheme === "light" ? theme.elevation.sm : undefined,
               {
-                minHeight: minTouchTarget - 6,
-                borderRadius: theme.radii.md - 2,
+                minHeight: 40,
+                borderRadius: theme.radii.sm,
+                borderCurve: "continuous",
                 backgroundColor: selected ? theme.colors.surface : "transparent",
+                paddingHorizontal: theme.spacing[2],
               },
             ]}
           >
-            <ThemedText variant="label" color={selected ? "primary" : "secondary"}>
+            <ThemedText
+              variant="label"
+              color={selected ? "primary" : "secondary"}
+              style={selected ? { fontFamily: theme.fontFamily.semibold } : undefined}
+              numberOfLines={1}
+            >
               {opt.label}
             </ThemedText>
           </Pressable>

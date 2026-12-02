@@ -3,6 +3,7 @@ export interface MessageTree {
   onboarding: Record<string, string>;
   personas: Record<string, string>;
   home: Record<string, string>;
+  uv: Record<string, string>;
   forecast: Record<string, string>;
   alerts: Record<string, string>;
   places: Record<string, string>;
@@ -11,13 +12,25 @@ export interface MessageTree {
 }
 
 export const en: MessageTree = {
-  tabs: { home: "Home", forecast: "Forecast", alerts: "Alerts", places: "Places", settings: "Settings" },
+  tabs: {
+    home: "Today",
+    forecast: "Forecast",
+    alerts: "Alerts",
+    places: "Places",
+    settings: "Settings",
+  },
   onboarding: {
-    title: "Welcome to Mausam",
-    subtitle: "Pick how you use weather — we will personalise your home feed.",
-    lens: "Choose your lens",
-    city: "Home city",
-    cta: "Get started",
+    title: "Mausam",
+    subtitle: "Choose how you use the weather — your daily forecast adapts around it.",
+    lens: "Your lens",
+    city: "Location",
+    locationExplain:
+      "Mausam reads your foreground GPS once while open to load local forecasts, air quality, and alerts.",
+    useCurrentLocation: "Use my current location",
+    detectingLocation: "Detecting your location…",
+    detectedPrefix: "Current location:",
+    orChooseCity: "Or choose / search a city",
+    cta: "Continue to forecast",
   },
   personas: {
     generalLabel: "General",
@@ -32,19 +45,51 @@ export const en: MessageTree = {
     travellerDesc: "Route weather, delays & packing",
   },
   home: {
-    title: "Your Mausam",
+    title: "Today",
     hero: "Today's outlook",
-    forYou: "For you",
-    offline: "Showing cached data — connect for latest updates.",
-    feedError: "Feed unavailable",
-    feedErrorHint: "Start the API (pnpm dev:api) and set EXPO_PUBLIC_API_URL if needed.",
+    forYou: "Personalised advisories",
+    hourly: "Hourly",
+    weekly: "7-day outlook",
+    details: "Conditions",
+    daylight: "Daylight",
+    high: "H",
+    low: "L",
+    now: "Now",
+    offline: "Showing cached forecast — pull down when online to refresh.",
+    feedError: "Weather unavailable",
+    feedErrorHint: "Check your internet connection or pick another location in Places.",
+    networkErrorHint: "No network response from Open-Meteo or local server. Try again shortly.",
+    timeoutHint: "The weather request timed out. Check signal strength and retry.",
+    invalidCoordsHint: "Selected coordinates are invalid. Pick a valid city or refresh GPS.",
+    gpsBadge: "GPS",
+    refreshLocation: "Refresh GPS location",
+    updatedAt: "Updated",
+    cachedAt: "Cached",
     feelsLike: "Feels like",
     humidity: "Humidity",
     wind: "Wind",
+    precipitation: "Precipitation",
+    uvIndex: "UV index",
+    sunrise: "Sunrise",
+    sunset: "Sunset",
+    rainChance: "rain chance",
     aqi: "AQI",
+    seeForecast: "Full forecast",
     whySeeThis: "Why am I seeing this?",
   },
-  forecast: { title: "Forecast", hours: "Next 12 hours", days: "7-day outlook" },
+  uv: {
+    low: "Low",
+    moderate: "Moderate",
+    high: "High",
+    veryHigh: "Very high",
+    extreme: "Extreme",
+  },
+  forecast: {
+    title: "Forecast",
+    hours: "Next 24 hours",
+    trend: "Temperature curve",
+    days: "7-day outlook",
+  },
   alerts: {
     title: "Alerts",
     subtitle: "Active warnings for your location",
@@ -56,7 +101,25 @@ export const en: MessageTree = {
   places: {
     title: "Places",
     current: "Active location",
-    saved: "Saved places",
+    gpsSection: "Current GPS location",
+    gpsExplain:
+      "Allow foreground location access to automatically detect your city and fetch live local weather.",
+    useGps: "Use current location",
+    refreshGps: "Refresh location",
+    usingGps: "Active via GPS",
+    gpsLastKnown: "Cached last-known GPS",
+    openSettings: "Open settings",
+    gpsDenied: "Location permission was denied. Allow access or search for a city below.",
+    gpsBlocked: "Location access is blocked. Open system settings to allow foreground location.",
+    gpsDisabled: "Device location services (GPS) are turned off. Enable GPS in settings.",
+    gpsTimeout: "Could not lock a GPS fix in time. Move to an open area or try again.",
+    gpsInvalid: "Device returned invalid GPS coordinates. Search manually instead.",
+    gpsUnavailable: "Location hardware is unavailable right now.",
+    networkError: "Unable to search cities while offline or unreachable.",
+    saved: "Saved favourites",
+    saveFavourite: "Save to favourites",
+    savedFavourite: "Saved in favourites",
+    removeFavourite: "Remove from favourites",
     results: "Search results",
     search: "Search city, district, or village…",
     noResults: "No matching locations found.",
@@ -75,5 +138,10 @@ export const en: MessageTree = {
     gallery: "UI gallery (dev)",
     reset: "Reset onboarding",
   },
-  common: { why: "Why", close: "Close", today: "Today", retry: "Try again" },
+  common: {
+    why: "Why",
+    close: "Close",
+    today: "Today",
+    retry: "Try again",
+  },
 };

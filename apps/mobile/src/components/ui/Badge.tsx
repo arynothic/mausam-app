@@ -19,20 +19,25 @@ export function Badge({ label, severity = "info" }: Props) {
       style={{
         flexDirection: "row",
         alignItems: "center",
-        gap: 6,
+        gap: 5,
         alignSelf: "flex-start",
-        paddingHorizontal: theme.spacing[2],
+        paddingHorizontal: theme.spacing[2] + 2,
         paddingVertical: 4,
         borderRadius: theme.radii.pill,
         backgroundColor: meta.bg,
-        borderWidth: 1,
+        borderWidth: StyleSheetBorder,
         borderColor: meta.border,
       }}
     >
-      <Icon size={14} color={meta.fg} strokeWidth={2} />
-      <ThemedText variant="caption" style={{ color: meta.fg }}>
+      <Icon size={13} color={meta.fg} strokeWidth={1.9} />
+      <ThemedText
+        variant="micro"
+        style={{ color: meta.fg, fontFamily: theme.fontFamily.semibold }}
+      >
         {label}
       </ThemedText>
     </View>
   );
 }
+
+const StyleSheetBorder = 1;

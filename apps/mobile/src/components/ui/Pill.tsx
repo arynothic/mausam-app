@@ -1,6 +1,5 @@
 import { Pressable, StyleSheet } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
-import { minTouchTarget } from "@/theme/typography";
 import { ThemedText } from "@/components/ui/Text";
 
 interface Props {
@@ -21,16 +20,21 @@ export function Pill({ label, selected, onPress, accessibilityLabel }: Props) {
       style={({ pressed }) => [
         styles.pill,
         {
-          minHeight: minTouchTarget,
+          minHeight: 44,
           borderRadius: theme.radii.pill,
           paddingHorizontal: theme.spacing[4],
+          paddingVertical: theme.spacing[2],
           backgroundColor: selected ? theme.colors.accentMuted : theme.colors.surface,
-          borderColor: selected ? theme.colors.accent : theme.colors.border,
-          opacity: pressed ? 0.9 : 1,
+          borderColor: selected ? theme.colors.accent : theme.colors.borderStrong,
+          opacity: pressed ? 0.85 : 1,
         },
       ]}
     >
-      <ThemedText variant="label" color={selected ? "accent" : "secondary"}>
+      <ThemedText
+        variant="label"
+        color={selected ? "accent" : "secondary"}
+        style={selected ? { fontFamily: theme.fontFamily.semibold } : undefined}
+      >
         {label}
       </ThemedText>
     </Pressable>
@@ -42,7 +46,7 @@ export const Chip = Pill;
 
 const styles = StyleSheet.create({
   pill: {
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
   },

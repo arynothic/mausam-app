@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/theme/ThemeProvider";
 import { ThemedText } from "@/components/ui/Text";
-import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { Icons } from "@/components/ui/icons";
 
 interface Props {
   visible: boolean;
@@ -12,49 +14,46 @@ interface Props {
   children: ReactNode;
 }
 
-/** Lightweight bottom sheet (Modal). Replace with gorhom if we need drag-to-dismiss. */
+/** Editorial bottom sheet modal with accessible close button and safe-area padding. */
 export function Sheet({ visible, onClose, title, closeLabel = "Close", children }: Props) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
+
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
         <Pressable
           style={[StyleSheet.absoluteFill, styles.backdrop]}
           onPress={onClose}
+          accessibilityRole="button"
           accessibilityLabel={closeLabel}
         />
         <View
+          accessibilityViewIsModal
           style={[
             styles.sheet,
             {
               backgroundColor: theme.colors.surface,
-              borderTopLeftRadius: theme.radii.xxl,
-              borderTopRightRadius: theme.radii.xxl,
+              borderTopLeftRadius: theme.radii.xl,
+              borderTopRightRadius: theme.radii.xl,
+              borderCurve: "continuous",
               borderTopWidth: StyleSheet.hairlineWidth,
               borderColor: theme.colors.border,
               paddingHorizontal: theme.spacing[5],
-              paddingTop: theme.spacing[3],
-              paddingBottom: theme.spacing[8],
+              paddingTop: theme.spacing[5],
+              paddingBottom: Math.max(theme.spacing[6], insets.bottom + theme.spacing[4]),
             },
           ]}
         >
-          <View
-            style={[
-              styles.handle,
-              { backgroundColor: theme.colors.border, marginBottom: theme.spacing[4] },
-            ]}
-          />
-          {title ? (
-            <ThemedText variant="title2" accessibilityRole="header" style={{ marginBottom: theme.spacing[3] }}>
-              {title}
+          <View style={[styles.headerRow, { marginBottom: theme.spacing[3] }]}>
+            <ThemedText variant="title2" accessibilityRole="header" style={styles.headerTitle}>
+              {title ?? ""}
             </ThemedText>
-          ) : null}
+            <IconButton icon={Icons.X} accessibilityLabel={closeLabel} onPress={onClose} />
+          </View>
           <ScrollView showsVerticalScrollIndicator={false} style={styles.body}>
             {children}
           </ScrollView>
-          <View style={{ marginTop: theme.spacing[5] }}>
-            <Button label={closeLabel} variant="secondary" onPress={onClose} />
-          </View>
         </View>
       </View>
     </Modal>
@@ -63,8 +62,16 @@ export function Sheet({ visible, onClose, title, closeLabel = "Close", children 
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "flex-end" },
-  backdrop: { backgroundColor: "rgba(0,0,0,0.4)" },
-  sheet: { maxHeight: "82%" },
-  handle: { width: 40, height: 4, borderRadius: 2, alignSelf: "center" },
+  backdrop: { backgroundColor: "rgba(14, 17, 22, 0.45)" },
+  sheet: { maxHeight: "80%" },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  headerTitle: {
+    flex: 1,
+  },
   body: { flexGrow: 0 },
 });

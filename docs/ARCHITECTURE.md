@@ -43,11 +43,11 @@ sequenceDiagram
 
 ## Packages
 
-| Package | Role |
-| ------- | ---- |
-| `@mausam/shared` | Zod schemas, personas, location seeds, `buildHomeFeed` engine |
-| `@mausam/api` | HTTP edge, provider adapters, cache, geocoding |
-| `@mausam/mobile` | Expo client, theme, screens |
+| Package          | Role                                                                              |
+| ---------------- | --------------------------------------------------------------------------------- |
+| `@mausam/shared` | Zod schemas, personas, Open-Meteo mappers, location seeds, `buildHomeFeed` engine |
+| `@mausam/api`    | HTTP edge, live Open-Meteo/IMD providers, singleflight cache, geocoding           |
+| `@mausam/mobile` | Expo client, `expo-location` GPS service, Open-Meteo fallback, theme, screens     |
 
 ## Personalisation (Phase 3)
 
@@ -56,6 +56,7 @@ The engine in `@mausam/shared` registers insight modules `{ id, personas, comput
 ## Documentation index
 
 - [README](../README.md) — setup and phase roadmap
+- [DESIGN.md](../DESIGN.md) — mobile design tokens, contrast, typography, and layout rules
 - [API.md](./API.md) — REST reference
 - [ENGINE.md](./ENGINE.md) — insight modules and extensions
 - [PHASES.md](./PHASES.md) — delivery log

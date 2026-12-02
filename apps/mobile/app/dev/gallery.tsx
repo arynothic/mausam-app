@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Link } from "expo-router";
 import {
   buildHomeFeed,
@@ -13,14 +13,15 @@ import {
   AlertBanner,
   Badge,
   Button,
-  Card,
   DayRow,
+  DaylightArc,
   EmptyState,
   ErrorState,
   GallerySection,
   Gauge,
   HourlyStrip,
   IconButton,
+  Icons,
   InsightCard,
   ListRow,
   PersonaSwitcher,
@@ -35,20 +36,21 @@ import {
   Sparkline,
   ThemedText,
   Toggle,
+  WeatherIllustration,
+  WeatherMetricsGrid,
 } from "@/components/ui";
 import { useTheme } from "@/theme/ThemeProvider";
-import { Settings } from "lucide-react-native";
 
 const demoFeed = buildHomeFeed(FIXTURE_SNAPSHOT, profileFor("runner"), { now: FIXTURE_NOW });
 const sampleCard: InsightCardModel = demoFeed.cards[0] ?? {
   id: "sample",
-  type: "sample",
+  type: "run_suitability",
   personas: ["runner"],
   title: "Run suitability",
   headline: "Great conditions for a run today.",
   severity: "good",
   score: 80,
-  data: {},
+  data: { score: 82 },
   whyExplanation: "Demo card for the gallery.",
 };
 
@@ -68,18 +70,28 @@ export default function DevGalleryScreen() {
           ← Home
         </ThemedText>
       </Link>
-      <ScreenTitle style={{ marginTop: theme.spacing[4] }}>UI Gallery</ScreenTitle>
+      <ScreenTitle style={{ marginTop: theme.spacing[4] }}>Design system</ScreenTitle>
       <ThemedText color="secondary" style={{ marginTop: theme.spacing[2] }}>
-        Mausam design system — tap targets ≥44pt, severity always icon + text.
+        Mausam editorial weather primitives — WCAG AA contrast, 48dp touch targets, tabular numerals.
       </ThemedText>
+
+      <GallerySection title="Atmospheric glyphs">
+        <View style={{ flexDirection: "row", gap: theme.spacing[4], flexWrap: "wrap" }}>
+          <WeatherIllustration weatherCode={0} isDay size={56} />
+          <WeatherIllustration weatherCode={0} isDay={false} size={56} />
+          <WeatherIllustration weatherCode={2} isDay size={56} />
+          <WeatherIllustration weatherCode={61} isDay size={56} />
+          <WeatherIllustration weatherCode={95} isDay size={56} />
+        </View>
+      </GallerySection>
 
       <GallerySection title="Actions">
         <Button label="Primary action" onPress={() => undefined} />
         <Button label="Secondary" variant="secondary" onPress={() => undefined} />
         <View style={{ flexDirection: "row", gap: theme.spacing[2], alignItems: "center" }}>
-          <IconButton icon={Settings} accessibilityLabel="Settings" onPress={() => undefined} />
-          <Pill label="Chip" selected />
-          <Pill label="Outline" />
+          <IconButton icon={Icons.Settings} accessibilityLabel="Settings" onPress={() => undefined} />
+          <Pill label="Selected" selected />
+          <Pill label="Unselected" />
         </View>
       </GallerySection>
 
@@ -98,34 +110,54 @@ export default function DevGalleryScreen() {
           onChange={setUnits}
         />
         <Toggle
-          label="Notifications"
+          label="Severe weather alerts"
           value={notifications}
           onValueChange={setNotifications}
         />
         <PersonaSwitcher
-          personas={["runner", "farmer", "parent", "traveller"]}
+          personas={["general", "runner", "farmer", "parent", "traveller"]}
           active={persona}
           onChange={setPersona}
         />
       </GallerySection>
 
-      <GallerySection title="Data display">
-        <Gauge value={72} label="Run score" />
-        <Sparkline values={[12, 14, 13, 18, 22, 20, 24]} accessibilityLabel="Temperature trend" />
+      <GallerySection title="Weather telemetry">
+        <Gauge value={78} label="Run score" />
+        <Sparkline values={[22, 24, 27, 30, 31, 28, 25]} accessibilityLabel="Temperature trend" />
         <HourlyStrip
           hours={[
-            { timeLabel: "Now", tempC: 28, precipPct: 10 },
-            { timeLabel: "1 PM", tempC: 30, precipPct: 15 },
-            { timeLabel: "2 PM", tempC: 31, precipPct: 40 },
+            { timeLabel: "Now", tempC: 28, precipPct: 10, weatherCode: 2 },
+            { timeLabel: "1 PM", tempC: 30, precipPct: 15, weatherCode: 1 },
+            { timeLabel: "2 PM", tempC: 31, precipPct: 45, weatherCode: 61 },
           ]}
         />
-        <Card>
-          <DayRow dayLabel="Mon" tempMinC={24} tempMaxC={34} precipPct={60} />
-          <DayRow dayLabel="Tue" tempMinC={25} tempMaxC={33} precipPct={10} />
-        </Card>
+        <View
+          style={{
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderBottomWidth: StyleSheet.hairlineWidth,
+            borderColor: theme.colors.border,
+          }}
+        >
+          <DayRow dayLabel="Today" tempMinC={24} tempMaxC={34} precipPct={60} weatherCode={61} divider />
+          <DayRow dayLabel="Thu" tempMinC={25} tempMaxC={33} precipPct={10} weatherCode={1} />
+        </View>
+        <WeatherMetricsGrid
+          items={[
+            { id: "p", label: "Precipitation", value: "6 mm", detail: "60% chance", icon: Icons.Droplets },
+            { id: "h", label: "Humidity", value: "62%", detail: "Feels like 31°", icon: Icons.Thermometer },
+            { id: "w", label: "Wind", value: "14 km/h", detail: "NW", icon: Icons.Wind },
+            { id: "u", label: "UV index", value: "6", detail: "High", icon: Icons.Sun },
+          ]}
+        />
+        <DaylightArc
+          sunriseIso="2026-12-03T01:25:00.000Z"
+          sunsetIso="2026-12-03T11:55:00.000Z"
+          sunriseLabel="Sunrise"
+          sunsetLabel="Sunset"
+        />
       </GallerySection>
 
-      <GallerySection title="Feedback">
+      <GallerySection title="Feedback & advisories">
         <Badge label="Moderate AQI" severity="caution" />
         <AlertBanner
           title="Thunderstorm watch"
@@ -134,6 +166,15 @@ export default function DevGalleryScreen() {
         />
         <InsightCard
           card={sampleCard}
+          variant="featured"
+          onWhyPress={(c) => {
+            setWhyCard(c);
+            setWhyOpen(true);
+          }}
+        />
+        <InsightCard
+          card={sampleCard}
+          variant="row"
           onWhyPress={(c) => {
             setWhyCard(c);
             setWhyOpen(true);
@@ -146,14 +187,28 @@ export default function DevGalleryScreen() {
 
       <GallerySection title="Lists">
         <SectionHeader title="Section header" />
-        <Card padded={false} style={{ paddingHorizontal: theme.spacing[4] }}>
-          <ListRow title="Saved places" subtitle="Delhi, Mumbai" onPress={() => undefined} />
+        <View
+          style={{
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderBottomWidth: StyleSheet.hairlineWidth,
+            borderColor: theme.colors.border,
+          }}
+        >
+          <ListRow title="Saved places" subtitle="Delhi, Mumbai" onPress={() => undefined} divider />
           <ListRow title="Units" trailing={<ThemedText color="secondary">°C</ThemedText>} />
-        </Card>
+        </View>
       </GallerySection>
 
-      <Sheet visible={whyOpen} onClose={() => { setWhyOpen(false); }} title="Why am I seeing this?">
-        <ThemedText variant="body">{whyCard?.whyExplanation ?? ""}</ThemedText>
+      <Sheet
+        visible={whyOpen}
+        onClose={() => {
+          setWhyOpen(false);
+        }}
+        title="Why am I seeing this?"
+      >
+        <ThemedText variant="body" color="secondary">
+          {whyCard?.whyExplanation ?? ""}
+        </ThemedText>
       </Sheet>
     </Screen>
   );

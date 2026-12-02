@@ -12,8 +12,8 @@ export function GallerySection({ title, children }: Props) {
   const theme = useTheme();
   return (
     <View style={{ marginTop: theme.spacing[8], gap: theme.spacing[3] }}>
-      <ThemedText variant="label" color="secondary">
-        {title.toUpperCase()}
+      <ThemedText variant="title3" accessibilityRole="header">
+        {title}
       </ThemedText>
       {children}
     </View>

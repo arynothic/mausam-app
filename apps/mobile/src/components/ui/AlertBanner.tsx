@@ -37,14 +37,15 @@ export function AlertBanner({
         {
           gap: theme.spacing[3],
           padding: theme.spacing[4],
-          borderRadius: theme.radii.lg,
+          borderRadius: theme.radii.md,
+          borderCurve: "continuous",
           backgroundColor: meta.bg,
           borderColor: meta.border,
         },
       ]}
     >
       <View style={[styles.headerRow, { gap: theme.spacing[3] }]}>
-        <Icon size={22} color={meta.fg} strokeWidth={2} accessibilityElementsHidden />
+        <Icon size={20} color={meta.fg} strokeWidth={1.9} accessibilityElementsHidden />
         <View style={styles.headerText}>
           <View style={styles.titleLine}>
             <ThemedText variant="title3" style={[styles.title, { color: meta.fg }]}>
@@ -53,7 +54,7 @@ export function AlertBanner({
             <Badge severity={severity} label={meta.label} />
           </View>
           {effectiveWindow ? (
-            <ThemedText variant="caption" style={{ color: meta.fg, marginTop: 2, opacity: 0.85 }}>
+            <ThemedText variant="caption" style={{ color: meta.fg, marginTop: 2 }}>
               {effectiveWindow}
             </ThemedText>
           ) : null}
@@ -64,7 +65,7 @@ export function AlertBanner({
       </View>
 
       {areas && areas.length > 0 ? (
-        <ThemedText variant="caption" style={{ color: meta.fg, opacity: 0.9 }}>
+        <ThemedText variant="caption" style={{ color: meta.fg }}>
           {areas.join(" · ")}
         </ThemedText>
       ) : null}
@@ -122,6 +123,7 @@ const styles = StyleSheet.create({
   },
   headerText: {
     flex: 1,
+    minWidth: 0,
   },
   titleLine: {
     flexDirection: "row",

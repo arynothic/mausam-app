@@ -34,15 +34,19 @@ export function Button({
     : isGhost
       ? "transparent"
       : theme.colors.surface;
-  const border = isGhost ? "transparent" : theme.colors.border;
-  const textColor = isPrimary ? theme.colors.surface : theme.colors.text;
+  const border = isPrimary
+    ? theme.colors.accent
+    : isGhost
+      ? "transparent"
+      : theme.colors.borderStrong;
+  const textColor = isPrimary ? theme.colors.onAccent : theme.colors.text;
 
   return (
     <Pressable
       disabled={(disabled ?? false) || (loading ?? false)}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ disabled: !!disabled || !!loading }}
+      accessibilityState={{ disabled: !!disabled || !!loading, busy: !!loading }}
       onPress={() => {
         if (haptic) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         onPress?.();
@@ -51,17 +55,25 @@ export function Button({
         styles.btn,
         {
           minHeight: minTouchTarget,
-          borderRadius: theme.radii.lg,
+          borderRadius: theme.radii.md,
+          borderCurve: "continuous",
           backgroundColor: bg,
           borderColor: border,
-          opacity: pressed ? 0.9 : disabled ? 0.5 : 1,
+          opacity: pressed ? 0.85 : disabled ? 0.45 : 1,
         },
       ]}
     >
       {loading ? (
         <ActivityIndicator color={textColor} />
       ) : (
-        <ThemedText variant="label" style={{ color: textColor, textAlign: "center" }}>
+        <ThemedText
+          variant="label"
+          style={{
+            color: textColor,
+            textAlign: "center",
+            fontFamily: theme.fontFamily.semibold,
+          }}
+        >
           {label}
         </ThemedText>
       )}
@@ -71,8 +83,9 @@ export function Button({
 
 const styles = StyleSheet.create({
   btn: {
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     paddingHorizontal: 20,
+    paddingVertical: 12,
     justifyContent: "center",
     alignItems: "center",
   },

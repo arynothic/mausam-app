@@ -84,6 +84,36 @@ describe("useProfileStore", () => {
     expect(state.profile).toBeNull();
   });
 
+  it("supports GPS location mode, favourite saving, and safe removal", async () => {
+    await useProfileStore.getState().completeOnboarding("general", mumbai, { isGps: true });
+    let state = useProfileStore.getState();
+    expect(state.useGpsLocation).toBe(true);
+    expect(state.gpsLocation?.id).toBe("in-mumbai");
+
+    state.toggleSavedLocation(pune);
+    expect(useProfileStore.getState().profile?.locations.map((l) => l.id)).toEqual([
+      "in-mumbai",
+      "in-pune",
+    ]);
+
+    const gpsDelhi: NamedLocation = {
+      id: "gps-28.61-77.21",
+      name: "New Delhi",
+      country: "IN",
+      point: { lat: 28.61, lon: 77.21 },
+    };
+    state.setGpsLocation(gpsDelhi, "current", true);
+    state = useProfileStore.getState();
+    expect(state.useGpsLocation).toBe(true);
+    expect(state.gpsLocation?.id).toBe("gps-28.61-77.21");
+
+    state.removeSavedLocation("in-pune");
+    expect(useProfileStore.getState().profile?.locations.map((l) => l.id)).toEqual(["in-mumbai"]);
+    // Guard prevents removing the last remaining saved favourite
+    state.removeSavedLocation("in-mumbai");
+    expect(useProfileStore.getState().profile?.locations).toHaveLength(1);
+  });
+
   it("completes onboarding offline even if putProfile rejects", async () => {
     putProfileMock.mockRejectedValueOnce(new Error("offline"));
     await useProfileStore.getState().completeOnboarding("parent", mumbai);

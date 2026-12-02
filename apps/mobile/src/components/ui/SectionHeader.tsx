@@ -11,7 +11,7 @@ interface Props {
 export function SectionHeader({ title, trailing, style }: Props) {
   return (
     <View style={[styles.row, style]}>
-      <ThemedText variant="title3" accessibilityRole="header">
+      <ThemedText variant="title3" accessibilityRole="header" style={styles.title}>
         {title}
       </ThemedText>
       {trailing}
@@ -24,5 +24,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 12,
+  },
+  title: {
+    flexShrink: 1,
   },
 });
