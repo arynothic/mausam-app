@@ -60,7 +60,7 @@ export const useProfileStore = create<ProfileState>()(
         if (!profile) return;
         const exists = profile.locations.some((l) => l.id === location.id);
         const locations = exists
-          ? profile.locations
+          ? profile.locations.map((l) => (l.id === location.id ? location : l))
           : [...profile.locations, location];
         set({
           profile: {

@@ -106,4 +106,37 @@ describe("LocationSearchService", () => {
     expect(second).toEqual(first);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it("reverse-geocodes coordinates, caches by grid cell, and falls back to nearest India seed", async () => {
+    const fetchMock = vi.fn<typeof fetch>(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            city: "Gurugram",
+            locality: "DLF Phase 3",
+            principalSubdivision: "Haryana",
+            countryCode: "IN",
+          }),
+          { status: 200 },
+        ),
+      ),
+    );
+    const cache = new MemoryCacheStore();
+    const service = new LocationSearchService({ fetchImpl: fetchMock }, cache);
+
+    const first = await service.reverse(28.491, 77.091);
+    const second = await service.reverse(28.493, 77.094);
+    expect(first.id).toBe("current-location");
+    expect(first.name).toBe("Gurugram");
+    expect(first.state).toBe("Haryana");
+    expect(second.point).toEqual({ lat: 28.493, lon: 77.094 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const offlineService = new LocationSearchService({
+      fetchImpl: () => Promise.reject(new Error("offline")),
+    });
+    const fallback = await offlineService.reverse(28.6139, 77.209);
+    expect(fallback.id).toBe("current-location");
+    expect(fallback.name).toBe("New Delhi");
+  });
 });

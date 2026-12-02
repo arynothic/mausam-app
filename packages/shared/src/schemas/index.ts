@@ -29,6 +29,7 @@ export {
   LocationSearchResponseSchema,
   WeatherQuerySchema,
   AlertsQuerySchema,
+  ReverseGeocodeQuerySchema,
 } from "./api.js";
 
 export type {
@@ -59,4 +60,5 @@ export type {
   LocationSearchResponse,
   WeatherQuery,
   AlertsQuery,
+  ReverseGeocodeQuery,
 } from "./api.js";

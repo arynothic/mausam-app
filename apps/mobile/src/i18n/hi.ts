@@ -8,6 +8,8 @@ export const hi: MessageTree = {
     lens: "अपनी भूमिका चुनें",
     city: "आपका शहर",
     cta: "शुरू करें",
+    useLiveLocation: "मेरा लाइव स्थान उपयोग करें",
+    locating: "लोकेशन खोजी जा रही है…",
   },
   personas: {
     generalLabel: "सामान्य",
@@ -33,6 +35,8 @@ export const hi: MessageTree = {
     wind: "हवा",
     aqi: "AQI",
     whySeeThis: "यह कार्ड क्यों दिख रहा है?",
+    useLiveLocation: "लाइव GPS स्थान उपयोग करें",
+    liveLabel: "लाइव GPS",
   },
   forecast: { title: "पूर्वानुमान", hours: "अगले 12 घंटे", days: "7 दिन का पूर्वानुमान" },
   alerts: {
@@ -50,6 +54,12 @@ export const hi: MessageTree = {
     results: "खोज परिणाम",
     search: "शहर, जिला या गाँव खोजें…",
     noResults: "कोई मिलता-जुलता स्थान नहीं मिला।",
+    useLiveLocation: "वर्तमान स्थान उपयोग करें",
+    useLiveHint: "GPS से सटीक स्थान और स्थानीय मौसम पाएं",
+    locating: "आपका स्थान खोजा जा रहा है…",
+    liveBadge: "लाइव",
+    permissionDenied: "स्थान की अनुमति नहीं मिली। कृपया सेटिंग्स से अनुमति दें।",
+    locationError: "आपका वर्तमान स्थान नहीं मिल सका। कृपया पुनः प्रयास करें।",
   },
   settings: {
     title: "सेटिंग्स",

@@ -91,4 +91,30 @@ describe("useProfileStore", () => {
     expect(state.onboardingComplete).toBe(true);
     expect(state.profile?.activePersona).toBe("parent");
   });
+
+  it("updates existing current-location coordinates in place without duplicates", async () => {
+    await useProfileStore.getState().completeOnboarding("general", mumbai);
+    const liveOne: NamedLocation = {
+      id: "current-location",
+      name: "Gurugram",
+      state: "Haryana",
+      country: "IN",
+      point: { lat: 28.4595, lon: 77.0266 },
+    };
+    const liveTwo: NamedLocation = {
+      id: "current-location",
+      name: "Noida",
+      state: "Uttar Pradesh",
+      country: "IN",
+      point: { lat: 28.5355, lon: 77.391 },
+    };
+
+    useProfileStore.getState().setPrimaryLocation(liveOne);
+    useProfileStore.getState().setPrimaryLocation(liveTwo);
+
+    const state = useProfileStore.getState();
+    expect(state.profile?.primaryLocationId).toBe("current-location");
+    expect(state.profile?.locations.filter((l) => l.id === "current-location")).toHaveLength(1);
+    expect(state.profile?.locations.find((l) => l.id === "current-location")?.name).toBe("Noida");
+  });
 });

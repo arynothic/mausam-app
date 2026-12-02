@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { LayoutAnimation, Platform, Pressable, RefreshControl, StyleSheet, UIManager, View } from "react-native";
+import { ActivityIndicator, LayoutAnimation, Platform, Pressable, RefreshControl, StyleSheet, UIManager, View } from "react-native";
 import { router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
-import { Droplets, MapPin, Thermometer, Wind } from "lucide-react-native";
+import { Droplets, LocateFixed, MapPin, Thermometer, Wind } from "lucide-react-native";
 import type { InsightCard as InsightCardModel, PersonaId } from "@mausam/shared";
 import {
   Screen,
@@ -20,9 +20,11 @@ import {
 import { useTheme } from "@/theme/ThemeProvider";
 import { deriveWeatherMood, getWeatherGradient } from "@/theme";
 import { useHomeFeedQuery, useWeatherQuery } from "@/hooks/useMausamQueries";
+import { useLiveLocation } from "@/hooks/useLiveLocation";
 import { useActiveLocation, useProfileStore } from "@/store/profileStore";
 import { useI18n } from "@/i18n";
 import { useIsOnline } from "@/hooks/useNetworkStatus";
+import { formatCoordinates, LIVE_LOCATION_ID } from "@/lib/location";
 import { formatSpeed, formatTemp, getWeatherIcon } from "@/lib/weatherFormat";
 
 export default function HomeScreen() {
@@ -36,7 +38,10 @@ export default function HomeScreen() {
   const loc = useActiveLocation();
   const { data: feed, isLoading, isError, refetch, isRefetching } = useHomeFeedQuery();
   const { data: weather, refetch: refetchWeather } = useWeatherQuery();
+  const { locate, locating, error: liveError } = useLiveLocation();
   const [whyCard, setWhyCard] = useState<InsightCardModel | null>(null);
+
+  const isLiveLocation = loc?.id === LIVE_LOCATION_ID;
 
   const tempUnit = profile?.units.temperature ?? "celsius";
   const windUnit = profile?.units.windSpeed ?? "kmh";
@@ -91,29 +96,58 @@ export default function HomeScreen() {
           >
             <View style={styles.headerTop}>
               <ScreenTitle>{t("home.title")}</ScreenTitle>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={loc?.name ?? "Select location"}
-                onPress={() => {
-                  router.push("/(tabs)/locations");
-                }}
-                style={({ pressed }) => [
-                  styles.locChip,
-                  {
-                    backgroundColor: theme.colors.surface,
-                    borderColor: theme.colors.border,
-                    borderRadius: theme.radii.pill,
-                    paddingHorizontal: theme.spacing[3],
-                    paddingVertical: 6,
-                    opacity: pressed ? 0.75 : 1,
-                  },
-                ]}
-              >
-                <MapPin size={14} color={theme.colors.accent} strokeWidth={2} />
-                <ThemedText variant="label" numberOfLines={1}>
-                  {loc?.name ?? "—"}
-                </ThemedText>
-              </Pressable>
+              <View style={styles.locActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={loc?.name ?? "Select location"}
+                  onPress={() => {
+                    router.push("/(tabs)/locations");
+                  }}
+                  style={({ pressed }) => [
+                    styles.locChip,
+                    {
+                      backgroundColor: theme.colors.surface,
+                      borderColor: isLiveLocation ? theme.colors.accent : theme.colors.border,
+                      borderRadius: theme.radii.pill,
+                      paddingHorizontal: theme.spacing[3],
+                      paddingVertical: 6,
+                      opacity: pressed ? 0.75 : 1,
+                    },
+                  ]}
+                >
+                  {isLiveLocation ? (
+                    <LocateFixed size={14} color={theme.colors.accent} strokeWidth={2} />
+                  ) : (
+                    <MapPin size={14} color={theme.colors.accent} strokeWidth={2} />
+                  )}
+                  <ThemedText variant="label" numberOfLines={1}>
+                    {loc?.name ?? "—"}
+                  </ThemedText>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("home.useLiveLocation")}
+                  disabled={locating}
+                  onPress={() => {
+                    void locate();
+                  }}
+                  style={({ pressed }) => [
+                    styles.gpsButton,
+                    {
+                      backgroundColor: isLiveLocation ? theme.colors.accentMuted : theme.colors.surface,
+                      borderColor: isLiveLocation ? theme.colors.accent : theme.colors.border,
+                      borderRadius: theme.radii.pill,
+                      opacity: pressed ? 0.75 : 1,
+                    },
+                  ]}
+                >
+                  {locating ? (
+                    <ActivityIndicator size="small" color={theme.colors.accent} />
+                  ) : (
+                    <LocateFixed size={15} color={theme.colors.accent} strokeWidth={2} />
+                  )}
+                </Pressable>
+              </View>
             </View>
             {profile ? (
               <PersonaSwitcher
@@ -126,6 +160,17 @@ export default function HomeScreen() {
         }
       >
         {showStale ? <OfflineBanner message={t("home.offline")} /> : null}
+        {liveError ? (
+          <ThemedText
+            variant="bodySmall"
+            style={{
+              color: theme.colors.severity.severe.fg,
+              marginBottom: theme.spacing[3],
+            }}
+          >
+            {liveError}
+          </ThemedText>
+        ) : null}
 
         <LinearGradient
           colors={gradient.colors}
@@ -160,6 +205,11 @@ export default function HomeScreen() {
                     <ThemedText variant="bodySmall" color="secondary" style={{ marginTop: 2 }}>
                       {weather.current.conditionText}
                     </ThemedText>
+                    {isLiveLocation ? (
+                      <ThemedText variant="caption" color="accent" style={{ marginTop: 2 }}>
+                        {t("home.liveLabel")} · {formatCoordinates(loc.point.lat, loc.point.lon)}
+                      </ThemedText>
+                    ) : null}
                   </View>
                   <View
                     style={[
@@ -266,12 +316,24 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 12,
   },
+  locActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
   locChip: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     borderWidth: StyleSheet.hairlineWidth,
-    maxWidth: 160,
+    maxWidth: 145,
+  },
+  gpsButton: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: StyleSheet.hairlineWidth,
   },
   heroCard: {
     borderWidth: StyleSheet.hairlineWidth,

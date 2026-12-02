@@ -76,6 +76,15 @@ export async function searchLocations(
   return parseJson<{ locations: NamedLocation[] }>(res);
 }
 
+export async function reverseLocation(
+  lat: number,
+  lon: number,
+): Promise<{ location: NamedLocation }> {
+  const params = new URLSearchParams({ lat: String(lat), lon: String(lon) });
+  const res = await fetch(`${getApiBaseUrl()}/v1/locations/reverse?${params}`);
+  return parseJson<{ location: NamedLocation }>(res);
+}
+
 export async function putProfile(profile: UserProfile): Promise<UserProfile> {
   const res = await fetch(`${getApiBaseUrl()}/v1/profile/${encodeURIComponent(profile.deviceId)}`, {
     method: "PUT",

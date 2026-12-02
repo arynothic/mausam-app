@@ -21,3 +21,9 @@ export type WeatherQuery = z.infer<typeof WeatherQuerySchema>;
 
 export const AlertsQuerySchema = WeatherQuerySchema;
 export type AlertsQuery = z.infer<typeof AlertsQuerySchema>;
+
+export const ReverseGeocodeQuerySchema = z.object({
+  lat: z.coerce.number().min(-90).max(90),
+  lon: z.coerce.number().min(-180).max(180),
+});
+export type ReverseGeocodeQuery = z.infer<typeof ReverseGeocodeQuerySchema>;

@@ -14,6 +14,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { useWeatherQuery } from "@/hooks/useMausamQueries";
 import { useActiveLocation, useProfileStore } from "@/store/profileStore";
 import { useI18n } from "@/i18n";
+import { formatCoordinates, LIVE_LOCATION_ID } from "@/lib/location";
 import { formatDayLabel, formatTemp } from "@/lib/weatherFormat";
 
 export default function ForecastScreen() {
@@ -22,6 +23,7 @@ export default function ForecastScreen() {
   const loc = useActiveLocation();
   const tempUnit = useProfileStore((s) => s.profile?.units.temperature ?? "celsius");
   const { data, isLoading, isError, refetch, isRefetching } = useWeatherQuery();
+  const isLiveLocation = loc?.id === LIVE_LOCATION_ID;
 
   const dailySlice = data?.daily.slice(0, 7) ?? [];
   const weekMinC = dailySlice.length
@@ -43,6 +45,7 @@ export default function ForecastScreen() {
       <ScreenTitle>{t("forecast.title")}</ScreenTitle>
       <ThemedText variant="bodySmall" color="secondary" style={{ marginTop: theme.spacing[1] }}>
         {loc?.name ?? "—"}
+        {isLiveLocation ? ` (${formatCoordinates(loc.point.lat, loc.point.lon)})` : ""}
         {data
           ? ` · ${formatTemp(data.current.temperatureC, tempUnit, true)} · ${data.current.conditionText}`
           : ""}

@@ -59,3 +59,34 @@ export function seedToNamedLocation(seed: IndiaSeedLocation): NamedLocation {
     point: { lat: seed.lat, lon: seed.lon },
   };
 }
+
+function toRad(deg: number): number {
+  return (deg * Math.PI) / 180;
+}
+
+/** Approximate great-circle distance in km between two WGS84 points. */
+export function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const r = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * r * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+/** Returns the closest Indian seed city within `maxKm` (defaults to 75 km), or null. */
+export function nearestIndiaSeed(
+  lat: number,
+  lon: number,
+  maxKm = 75,
+): { seed: IndiaSeedLocation; distanceKm: number } | null {
+  let best: { seed: IndiaSeedLocation; distanceKm: number } | null = null;
+  for (const seed of INDIA_SEED_LOCATIONS) {
+    const d = distanceKm(lat, lon, seed.lat, seed.lon);
+    if (d <= maxKm && (!best || d < best.distanceKm)) {
+      best = { seed, distanceKm: d };
+    }
+  }
+  return best;
+}

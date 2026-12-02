@@ -20,7 +20,14 @@ export function useHomeFeedQuery() {
   const profile = useProfileStore((s) => s.profile);
   const loc = useActiveLocation();
   return useQuery({
-    queryKey: ["feed", profile?.deviceId, profile?.activePersona, profile?.primaryLocationId],
+    queryKey: [
+      "feed",
+      profile?.deviceId,
+      profile?.activePersona,
+      profile?.primaryLocationId,
+      loc?.point.lat,
+      loc?.point.lon,
+    ],
     queryFn: async (): Promise<CachedHomeFeed> => {
       if (!profile) throw new Error("No profile");
       const locationId = loc?.id ?? profile.primaryLocationId;
@@ -46,7 +53,7 @@ export function useHomeFeedQuery() {
 export function useWeatherQuery() {
   const loc = useActiveLocation();
   return useQuery({
-    queryKey: ["weather", loc?.id],
+    queryKey: ["weather", loc?.id, loc?.point.lat, loc?.point.lon],
     queryFn: async () => {
       if (!loc) throw new Error("No location");
       try {
@@ -66,7 +73,7 @@ export function useWeatherQuery() {
 export function useAlertsQuery() {
   const loc = useActiveLocation();
   return useQuery({
-    queryKey: ["alerts", loc?.id],
+    queryKey: ["alerts", loc?.id, loc?.point.lat, loc?.point.lon],
     queryFn: () => {
       if (!loc) throw new Error("No location");
       return fetchAlerts(loc.point.lat, loc.point.lon, loc.name);

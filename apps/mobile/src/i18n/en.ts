@@ -18,6 +18,8 @@ export const en: MessageTree = {
     lens: "Choose your lens",
     city: "Home city",
     cta: "Get started",
+    useLiveLocation: "Use my live location",
+    locating: "Detecting GPS…",
   },
   personas: {
     generalLabel: "General",
@@ -43,6 +45,8 @@ export const en: MessageTree = {
     wind: "Wind",
     aqi: "AQI",
     whySeeThis: "Why am I seeing this?",
+    useLiveLocation: "Use live GPS location",
+    liveLabel: "Live GPS",
   },
   forecast: { title: "Forecast", hours: "Next 12 hours", days: "7-day outlook" },
   alerts: {
@@ -60,6 +64,12 @@ export const en: MessageTree = {
     results: "Search results",
     search: "Search city, district, or village…",
     noResults: "No matching locations found.",
+    useLiveLocation: "Use current location",
+    useLiveHint: "Detect GPS coordinates and load local forecast",
+    locating: "Detecting your location…",
+    liveBadge: "Live",
+    permissionDenied: "Location permission denied. Allow location access in settings.",
+    locationError: "Could not detect your current location. Please try again.",
   },
   settings: {
     title: "Settings",

@@ -3,6 +3,7 @@ import {
   AlertsQuerySchema,
   FeedRequestSchema,
   LocationSearchQuerySchema,
+  ReverseGeocodeQuerySchema,
   WeatherQuerySchema,
   buildHomeFeed,
 } from "@mausam/shared";
@@ -117,6 +118,31 @@ export function registerV1Routes(
       }
       const locations = await deps.locations.search(parsed.data.q, parsed.data.limit);
       return { locations };
+    },
+  );
+
+  app.get(
+    "/v1/locations/reverse",
+    {
+      schema: {
+        tags: ["locations"],
+        querystring: {
+          type: "object",
+          required: ["lat", "lon"],
+          properties: {
+            lat: { type: "number" },
+            lon: { type: "number" },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const parsed = ReverseGeocodeQuerySchema.safeParse(request.query);
+      if (!parsed.success) {
+        return sendError(reply, validationError("Invalid query", parsed.error.flatten()));
+      }
+      const location = await deps.locations.reverse(parsed.data.lat, parsed.data.lon);
+      return { location };
     },
   );
 

@@ -67,6 +67,24 @@ describe("v1 weather API", () => {
     expect(body.locations[0]?.name).toMatch(/Delhi/i);
   });
 
+  it("GET /v1/locations/reverse validates coords and resolves a location", async () => {
+    const bad = await app.inject({
+      method: "GET",
+      url: "/v1/locations/reverse?lat=999&lon=77",
+    });
+    expect(bad.statusCode).toBe(400);
+
+    const res = await app.inject({
+      method: "GET",
+      url: "/v1/locations/reverse?lat=28.6139&lon=77.209",
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as { location: { id: string; name: string; point: { lat: number; lon: number } } };
+    expect(body.location.id).toBe("current-location");
+    expect(body.location.name.length).toBeGreaterThan(0);
+    expect(body.location.point).toEqual({ lat: 28.6139, lon: 77.209 });
+  });
+
   it("returns validation envelope on bad query", async () => {
     const res = await app.inject({
       method: "GET",
