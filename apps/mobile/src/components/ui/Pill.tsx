@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
+import { PressableScale } from "@/components/ui/PressableScale";
 import { ThemedText } from "@/components/ui/Text";
 
 interface Props {
@@ -12,12 +13,12 @@ interface Props {
 export function Pill({ label, selected, onPress, accessibilityLabel }: Props) {
   const theme = useTheme();
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       accessibilityLabel={accessibilityLabel ?? label}
-      style={({ pressed }) => [
+      contentStyle={[
         styles.pill,
         {
           minHeight: 44,
@@ -26,7 +27,6 @@ export function Pill({ label, selected, onPress, accessibilityLabel }: Props) {
           paddingVertical: theme.spacing[2],
           backgroundColor: selected ? theme.colors.accentMuted : theme.colors.surface,
           borderColor: selected ? theme.colors.accent : theme.colors.borderStrong,
-          opacity: pressed ? 0.85 : 1,
         },
       ]}
     >
@@ -37,7 +37,7 @@ export function Pill({ label, selected, onPress, accessibilityLabel }: Props) {
       >
         {label}
       </ThemedText>
-    </Pressable>
+    </PressableScale>
   );
 }
 

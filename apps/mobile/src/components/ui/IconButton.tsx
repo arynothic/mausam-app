@@ -1,8 +1,9 @@
 import * as Haptics from "expo-haptics";
-import { Pressable, StyleSheet } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
+import { StyleSheet } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
 import { minTouchTarget } from "@/theme/typography";
+import { PressableScale } from "@/components/ui/PressableScale";
 
 interface Props {
   icon: LucideIcon;
@@ -14,15 +15,16 @@ interface Props {
 export function IconButton({ icon: Icon, onPress, accessibilityLabel, selected }: Props) {
   const theme = useTheme();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={selected !== undefined ? { selected } : undefined}
+      scaleTo={0.94}
       onPress={() => {
         void Haptics.selectionAsync();
         onPress?.();
       }}
-      style={({ pressed }) => [
+      contentStyle={[
         styles.hit,
         {
           width: minTouchTarget,
@@ -30,7 +32,6 @@ export function IconButton({ icon: Icon, onPress, accessibilityLabel, selected }
           borderRadius: theme.radii.sm,
           borderCurve: "continuous",
           backgroundColor: selected ? theme.colors.accentMuted : "transparent",
-          opacity: pressed ? 0.8 : 1,
         },
       ]}
     >
@@ -39,7 +40,7 @@ export function IconButton({ icon: Icon, onPress, accessibilityLabel, selected }
         color={selected ? theme.colors.accent : theme.colors.text}
         strokeWidth={1.75}
       />
-    </Pressable>
+    </PressableScale>
   );
 }
 

@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PlusJakartaSans_300Light } from "@expo-google-fonts/plus-jakarta-sans/300Light";
 import { PlusJakartaSans_400Regular } from "@expo-google-fonts/plus-jakarta-sans/400Regular";
@@ -13,6 +14,8 @@ import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 
 function RootNavigator() {
   const theme = useTheme();
+  const reducedMotion = useReducedMotion();
+
   return (
     <>
       <StatusBar style={theme.scheme === "dark" ? "light" : "dark"} />
@@ -20,8 +23,23 @@ function RootNavigator() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: theme.colors.background },
+          animation: reducedMotion ? "fade" : "default",
         }}
-      />
+      >
+        <Stack.Screen name="index" options={{ animation: "none" }} />
+        <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
+        <Stack.Screen
+          name="onboarding"
+          options={{ animation: reducedMotion ? "fade" : "fade_from_bottom" }}
+        />
+        <Stack.Screen
+          name="dev/gallery"
+          options={{
+            animation: reducedMotion ? "fade" : "slide_from_right",
+            animationMatchesGesture: true,
+          }}
+        />
+      </Stack>
     </>
   );
 }

@@ -1,10 +1,11 @@
 import * as Haptics from "expo-haptics";
-import { Pressable, ScrollView, StyleSheet } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { PERSONA_DEFINITIONS, type PersonaId } from "@mausam/shared";
 import { useTheme } from "@/theme/ThemeProvider";
 import type { HeroPalette } from "@/theme";
 import { useI18n } from "@/i18n";
 import { PERSONA_ICONS } from "@/components/ui/icons";
+import { PressableScale } from "@/components/ui/PressableScale";
 import { ThemedText } from "@/components/ui/Text";
 
 interface Props {
@@ -58,7 +59,7 @@ export function PersonaSwitcher({ personas, active, onChange, heroPalette }: Pro
             : theme.colors.textSecondary;
 
         return (
-          <Pressable
+          <PressableScale
             key={p.id}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
@@ -69,7 +70,7 @@ export function PersonaSwitcher({ personas, active, onChange, heroPalette }: Pro
                 onChange(p.id);
               }
             }}
-            style={({ pressed }) => [
+            contentStyle={[
               styles.chip,
               {
                 borderRadius: theme.radii.pill,
@@ -77,7 +78,6 @@ export function PersonaSwitcher({ personas, active, onChange, heroPalette }: Pro
                 backgroundColor: bg,
                 borderColor,
                 paddingHorizontal: theme.spacing[3],
-                opacity: pressed ? 0.85 : 1,
               },
             ]}
           >
@@ -91,7 +91,7 @@ export function PersonaSwitcher({ personas, active, onChange, heroPalette }: Pro
             >
               {label}
             </ThemedText>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </ScrollView>

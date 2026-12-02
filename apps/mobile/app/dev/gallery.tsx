@@ -75,13 +75,28 @@ export default function DevGalleryScreen() {
         Mausam editorial weather primitives — WCAG AA contrast, 48dp touch targets, tabular numerals.
       </ThemedText>
 
-      <GallerySection title="Atmospheric glyphs">
+      <GallerySection title="Atmospheric glyphs (WMO conditions)">
         <View style={{ flexDirection: "row", gap: theme.spacing[4], flexWrap: "wrap" }}>
-          <WeatherIllustration weatherCode={0} isDay size={56} />
-          <WeatherIllustration weatherCode={0} isDay={false} size={56} />
-          <WeatherIllustration weatherCode={2} isDay size={56} />
-          <WeatherIllustration weatherCode={61} isDay size={56} />
-          <WeatherIllustration weatherCode={95} isDay size={56} />
+          {[
+            { label: "Sunny", code: 0, isDay: true },
+            { label: "Clear night", code: 0, isDay: false },
+            { label: "Partly cloudy", code: 2, isDay: true },
+            { label: "Cloudy", code: 3, isDay: true },
+            { label: "Rain", code: 61, isDay: true },
+            { label: "Thunderstorm", code: 95, isDay: true },
+            { label: "Snow", code: 73, isDay: true },
+            { label: "Fog", code: 45, isDay: true },
+          ].map((item) => (
+            <View
+              key={item.label}
+              style={{ alignItems: "center", width: 76, gap: theme.spacing[1] }}
+            >
+              <WeatherIllustration weatherCode={item.code} isDay={item.isDay} size={56} />
+              <ThemedText variant="micro" color="secondary" style={{ textAlign: "center" }}>
+                {item.label}
+              </ThemedText>
+            </View>
+          ))}
         </View>
       </GallerySection>
 

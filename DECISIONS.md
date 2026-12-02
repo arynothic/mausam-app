@@ -40,6 +40,8 @@
 - **Weather-adaptive sky hero:** `getHeroPalette()` renders an open atmospheric gradient at the top of the Today screen with contrast-verified `ink`/`inkMuted` and dynamic `StatusBar` styling across light/dark skies, avoiding full-screen washes and nested hero boxes.
 - **Hairline editorial hierarchy:** Replaced uniform card mosaics with one featured verdict block followed by hairline-separated advisories, 7-day rows, metrics grid, and sunrise/sunset arc.
 - **Severity** always uses colour + text/icon (tokens in `apps/mobile/src/theme/colors.ts`).
+- **SVG + Reanimated v4 weather illustrations (over `lottie-react-native`):** Chosen for zero extra binary/JSON asset weight, dynamic light/dark/`onDarkSky` color adaptation, and clean Expo Go SDK 58 compatibility; animations run purely on `transform` and `opacity` layers and honor `useReducedMotion()`.
+- **Frequency-gated UI motion:** Screen transitions use native `Stack` (`animation: 'fade'` under Reduce Motion), tab switches stay `animation: 'none'`, sheets support velocity-aware drag-to-dismiss (`usePanGesture`), buttons/pills use `120ms` `PressableScale` transitions, and scrolling list rows avoid layout/entering flicker.
 
 ## Assumptions
 

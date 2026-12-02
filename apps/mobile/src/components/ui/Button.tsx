@@ -1,7 +1,8 @@
 import * as Haptics from "expo-haptics";
-import { ActivityIndicator, Pressable, StyleSheet } from "react-native";
+import { ActivityIndicator, StyleSheet } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
 import { minTouchTarget } from "@/theme/typography";
+import { PressableScale } from "@/components/ui/PressableScale";
 import { ThemedText } from "@/components/ui/Text";
 
 type Variant = "primary" | "secondary" | "ghost";
@@ -42,7 +43,7 @@ export function Button({
   const textColor = isPrimary ? theme.colors.onAccent : theme.colors.text;
 
   return (
-    <Pressable
+    <PressableScale
       disabled={(disabled ?? false) || (loading ?? false)}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
@@ -51,7 +52,7 @@ export function Button({
         if (haptic) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         onPress?.();
       }}
-      style={({ pressed }) => [
+      contentStyle={[
         styles.btn,
         {
           minHeight: minTouchTarget,
@@ -59,7 +60,7 @@ export function Button({
           borderCurve: "continuous",
           backgroundColor: bg,
           borderColor: border,
-          opacity: pressed ? 0.85 : disabled ? 0.45 : 1,
+          opacity: disabled ? 0.45 : 1,
         },
       ]}
     >
@@ -77,7 +78,7 @@ export function Button({
           {label}
         </ThemedText>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 

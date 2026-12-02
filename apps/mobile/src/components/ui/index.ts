@@ -2,6 +2,7 @@ export { Screen } from "./Screen";
 export { ThemedText, ScreenTitle } from "./Text";
 export { Card } from "./Card";
 export { Pill, Chip } from "./Pill";
+export { PressableScale } from "./PressableScale";
 export { Button } from "./Button";
 export { IconButton } from "./IconButton";
 export { SegmentedControl } from "./SegmentedControl";

@@ -75,33 +75,34 @@ Route: **`/dev/gallery`** (linked from Settings in `__DEV__` builds) — preview
 
 ## Component map
 
-| Component                    | Purpose                                                            |
-| ---------------------------- | ------------------------------------------------------------------ |
-| `Screen`                     | Safe area + optional scroll container                              |
-| `ThemedText` / `ScreenTitle` | Typography ramp (`heroTemp`–`micro`) + `tabular-nums` (`numeric`)  |
-| `Card`                       | Hairline-bordered surface container                                |
-| `Pill` / `Chip`              | Selection chips (`44pt+` min height)                               |
-| `Button` / `IconButton`      | Actions with haptics (`48dp` min touch target)                     |
-| `SegmentedControl`           | Tabular switches for units / language                              |
-| `Sheet`                      | Accessible bottom sheet modal with safe-area padding               |
-| `Skeleton` / `SkeletonBlock` | Loading placeholders (honors `useReducedMotion()`)                 |
-| `EmptyState` / `ErrorState`  | Zero-data and recoverable error views                              |
-| `Badge` / `AlertBanner`      | WCAG AA severity indicators with icon + text                       |
-| `ListRow`                    | Hairline-separated settings & place rows                           |
-| `Toggle`                     | Native `Switch`-backed accessible toggle row                       |
-| `Gauge`                      | Minimalist semi-circular score arc                                 |
-| `Sparkline`                  | Tonal area temperature trend SVG                                   |
-| `HourlyStrip`                | Open horizontal hourly timeline                                    |
-| `DayRow`                     | Responsive 7-day range bar row                                     |
-| `DaylightArc`                | Sunrise/sunset ecliptic arc & day length                           |
-| `WeatherIllustration`        | Multi-tone SVG weather glyphs from WMO codes                       |
-| `WeatherMetricsGrid`         | 2-column hairline grid (precipitation, humidity, wind, UV)         |
-| `InsightCard`                | `featured` lead verdict + quiet `row` advisories + why affordance  |
-| `PersonaSwitcher`            | Horizontal persona lens with vector icons (no emojis)              |
-| `SearchInput`                | Accessible search field with `borderStrong` outline & clear action |
-| `SectionHeader`              | Consistent sentence-case section header + trailing action          |
-| `OfflineBanner`              | Inline stale/offline indicator banner                              |
-| `icons`                      | Direct subpath Lucide icon exports & `PERSONA_ICONS`               |
+| Component                    | Purpose                                                                                               |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `Screen`                     | Safe area + optional scroll container                                                                 |
+| `ThemedText` / `ScreenTitle` | Typography ramp (`heroTemp`–`micro`) + `tabular-nums` (`numeric`)                                     |
+| `Card`                       | Hairline-bordered surface container                                                                   |
+| `Pill` / `Chip`              | Selection chips (`44pt+` min height)                                                                  |
+| `Button` / `IconButton`      | Actions with haptics (`48dp` min touch target)                                                        |
+| `SegmentedControl`           | Tabular switches for units / language                                                                 |
+| `Sheet`                      | Accessible bottom sheet modal with safe-area padding                                                  |
+| `Skeleton` / `SkeletonBlock` | Loading placeholders (honors `useReducedMotion()`)                                                    |
+| `EmptyState` / `ErrorState`  | Zero-data and recoverable error views                                                                 |
+| `Badge` / `AlertBanner`      | WCAG AA severity indicators with icon + text                                                          |
+| `ListRow`                    | Hairline-separated settings & place rows                                                              |
+| `Toggle`                     | Native `Switch`-backed accessible toggle row                                                          |
+| `Gauge`                      | Minimalist semi-circular score arc                                                                    |
+| `Sparkline`                  | Tonal area temperature trend SVG                                                                      |
+| `HourlyStrip`                | Open horizontal hourly timeline                                                                       |
+| `DayRow`                     | Responsive 7-day range bar row                                                                        |
+| `DaylightArc`                | Sunrise/sunset ecliptic arc & day length                                                              |
+| `WeatherIllustration`        | Multi-layer Reanimated SVG glyphs for Sunny, Partly Cloudy, Cloudy, Rain, Thunderstorm, Snow, and Fog |
+| `PressableScale`             | UI-thread `120ms` CSS-transition press feedback surface (Reduced-Motion safe)                         |
+| `WeatherMetricsGrid`         | 2-column hairline grid (precipitation, humidity, wind, UV)                                            |
+| `InsightCard`                | `featured` lead verdict + quiet `row` advisories + why affordance                                     |
+| `PersonaSwitcher`            | Horizontal persona lens with vector icons (no emojis)                                                 |
+| `SearchInput`                | Accessible search field with `borderStrong` outline & clear action                                    |
+| `SectionHeader`              | Consistent sentence-case section header + trailing action                                             |
+| `OfflineBanner`              | Inline stale/offline indicator banner                                                                 |
+| `icons`                      | Direct subpath Lucide icon exports & `PERSONA_ICONS`                                                  |
 
 Import from `@/components/ui` (barrel).
 
@@ -112,4 +113,10 @@ Import from `@/components/ui` (barrel).
 - Severity always pairs icon + text (`getSeverityStyles`) and meets WCAG AA contrast across light/dark
 - All weather numbers support `tabular-nums`; `Skeleton` respects system Reduce Motion
 
-Unit tests (`weatherFormat`, `i18n`, `weatherGradients`, `offlineCache`, `profileStore`, `api`, `weatherService`, `locationService`) run via `vitest`.
+## Motion & Weather Illustrations
+
+- **Libraries:** Uses `react-native-svg` (`15.16.0`), `react-native-reanimated` (`4.7.1`), `react-native-worklets` (`0.13.0`), `react-native-gesture-handler` (`~3.3.0`), and native `expo-router` / `react-native-screens` transitions — all compatible with Expo SDK 58 and Expo Go without extra animation binaries or large Lottie JSON assets.
+- **Weather glyphs (`WeatherIllustration` + `weatherCondition.ts`):** Maps real Open-Meteo WMO codes to 7 distinct condition sets (`clear` day/night, `partly_cloudy`, `cloudy`, `rain`/drizzle, `thunderstorm`, `snow`, `fog`) animated on the UI thread with staggered drop/flake loops, cloud drift, solar glow/ray rotation, mist ribbons, and lightning flash pulse — gated with `useReducedMotion()` and unique per-instance `<Defs>` IDs.
+- **Transitions & interactions:** Native `Stack` screen transitions (`animation: reducedMotion ? 'fade' : 'default'`), instant peer tab switches (`animation: 'none'`), velocity-aware drag-to-dismiss `Sheet` (`usePanGesture` + `withSpring`), measured glide indicator in `SegmentedControl`, and `120ms` `PressableScale` feedback on action buttons/chips/pills (leaving scrolling list rows stationary).
+
+Unit tests (`weatherFormat`, `weatherCondition`, `i18n`, `weatherGradients`, `offlineCache`, `profileStore`, `api`, `weatherService`, `locationService`) run via `vitest`.
